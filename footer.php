@@ -42,7 +42,11 @@
           </div>
 
           <div class="footer-description">
-            <?php echo do_shortcode( up6_brand_inline( wp_kses_post( get_theme_mod( 'ss_footer_description', 'Providing independent, high-quality journalism for the modern digital landscape.' ) ) ) ); ?>
+            <?php
+            $footer_desc = get_theme_mod( 'ss_footer_description' )
+                ?: __( 'Providing independent, high-quality journalism for the modern digital landscape.', 'up6' );
+            echo do_shortcode( up6_brand_inline( wp_kses_post( $footer_desc ) ) );
+            ?>
           </div>
 
           <?php
@@ -183,7 +187,12 @@
         ] );
         ?>
         <p class="footer-copyright">
-          <?php echo up6_brand_inline( wp_kses_post( get_theme_mod( 'ss_copyright', '© ' . date( 'Y' ) . ' UP6. All rights reserved.' ) ) ); ?>
+          <?php
+          /* translators: %s: four-digit year */
+          $copyright_default = sprintf( __( '© %s UP6. All rights reserved.', 'up6' ), date( 'Y' ) );
+          $copyright = get_theme_mod( 'ss_copyright' ) ?: $copyright_default;
+          echo up6_brand_inline( wp_kses_post( $copyright ) );
+          ?>
         </p>
       </div>
       <?php

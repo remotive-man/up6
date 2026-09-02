@@ -33,6 +33,9 @@ function up6_option_defaults() {
         'ss_social_whatsapp'    => '',
 
         // Homepage
+        'up6_homepage_eyebrow'         => '',
+        'up6_homepage_heading'         => '',
+        'up6_homepage_intro'           => '',
         'up6_homepage_cat_count'       => 4,
         'up6_homepage_posts_per_cat'   => 3,
         'up6_homepage_recent_count'    => 5,
@@ -156,6 +159,9 @@ function up6_save_options() {
         'ss_social_threads'            => 'esc_url_raw',
         'ss_social_whatsapp'           => 'esc_url_raw',
         'up6_homepage_cat_count'       => 'absint',
+        'up6_homepage_eyebrow'         => 'sanitize_text_field',
+        'up6_homepage_heading'         => 'sanitize_text_field',
+        'up6_homepage_intro'           => 'wp_kses_post',
         'up6_homepage_posts_per_cat'   => 'absint',
         'up6_homepage_recent_count'    => 'absint',
         'up6_homepage_show_empty_cats' => 'absint',
@@ -371,6 +377,39 @@ function up6_render_options_page() {
 
                 <!-- ── TAB: Homepage ── -->
                 <div class="up6-tab-panel<?php echo 'homepage' === $active_tab ? ' is-active' : ''; ?>" id="tab-homepage" role="tabpanel">
+
+                    <div class="up6-field-row">
+                        <div class="up6-field">
+                            <label for="up6_homepage_eyebrow"><?php esc_html_e( 'Label eyebrow jalur misi', 'up6' ); ?></label>
+                            <input type="text" id="up6_homepage_eyebrow" name="up6_homepage_eyebrow" value="<?php echo esc_attr( up6_opt( 'up6_homepage_eyebrow' ) ); ?>" placeholder="<?php esc_attr_e( 'Misi Editorial', 'up6' ); ?>" />
+                            <p class="up6-field-hint"><?php esc_html_e( 'Label kecil huruf besar yang dipaparkan di atas H1 dalam panel merah (contoh: "Misi Editorial"). Biarkan kosong untuk menggunakan teks lalai.', 'up6' ); ?></p>
+                        </div>
+                        <div class="up6-field">
+                            <label for="up6_homepage_heading"><?php esc_html_e( 'Tajuk jalur misi (H1)', 'up6' ); ?></label>
+                            <input type="text" id="up6_homepage_heading" name="up6_homepage_heading" value="<?php echo esc_attr( up6_opt( 'up6_homepage_heading' ) ); ?>" placeholder="<?php esc_attr_e( 'Liputan Bebas, Analisis Mendalam', 'up6' ); ?>" />
+                            <p class="up6-field-hint"><?php esc_html_e( 'Deskriptor editorial yang dipaparkan dalam panel merah di atas kad hero. Ini memperkaya H1 halaman — ia tidak menggantikan nama laman. Nama laman dan tagline sentiasa disertakan dalam H1 sebagai teks tersembunyi untuk perangkak.', 'up6' ); ?></p>
+                        </div>
+                    </div>
+
+                    <div class="up6-field">
+                        <label for="up6_homepage_intro"><?php esc_html_e( 'Pengenalan laman utama', 'up6' ); ?></label>
+                            <?php
+                            wp_editor(
+                                up6_opt( 'up6_homepage_intro' ),
+                                'up6_homepage_intro',
+                                [
+                                    'textarea_name' => 'up6_homepage_intro',
+                                    'textarea_rows' => 6,
+                                    'media_buttons' => false,
+                                    'teeny'         => true,
+                                    'quicktags'     => [ 'buttons' => 'strong,em,link' ],
+                                ]
+                            );
+                            ?>
+                            <p class="up6-field-hint"><?php esc_html_e( 'Deskripsi editorial penuh yang dipaparkan dalam panel biru gelap di sebelah tajuk. Sasarkan sekurang-kurangnya 100 patah perkataan merangkumi topik, kawasan, pendekatan editorial, dan keistimewaan laman ini — teks ini diindeks oleh enjin carian sebagai kandungan badan laman utama. Menyokong teks tebal, condong, dan pautan. Balut istilah utama dalam <strong> untuk menggunakan penekanan kata kunci warna krim. Biarkan kosong untuk memaparkan deskripsi lalai.', 'up6' ); ?></p>
+                    </div>
+
+                    <hr class="up6-field-divider" />
 
                     <div class="up6-field-row">
                         <div class="up6-field">

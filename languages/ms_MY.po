@@ -2516,3 +2516,54 @@ msgstr "Warna Kategori"
 
 msgid "Custom colours for category badges. One per line: slug:#hex. Example: politik:#1B3C53. Leave empty to use the automatic palette. Applies to homepage cards, hero badge, article badges, and archive headers."
 msgstr "Warna tersuai untuk lencana kategori. Satu setiap baris: slug:#hex. Contoh: politik:#1B3C53. Biarkan kosong untuk menggunakan palet automatik. Terpakai pada kad laman utama, lencana hero, lencana artikel, dan pengepala arkib."
+
+#: includes/theme-options.php — mission strip fields (2.8.6)
+msgid "Label eyebrow jalur misi"
+msgstr "Label eyebrow jalur misi"
+
+msgid "Misi Editorial"
+msgstr "Misi Editorial"
+
+msgid "Label kecil huruf besar yang dipaparkan di atas H1 dalam panel merah (contoh: \"Misi Editorial\"). Biarkan kosong untuk menggunakan teks lalai."
+msgstr "Label kecil huruf besar yang dipaparkan di atas H1 dalam panel merah (contoh: \"Misi Editorial\"). Biarkan kosong untuk menggunakan teks lalai."
+
+msgid "Tajuk jalur misi (H1)"
+msgstr "Tajuk jalur misi (H1)"
+
+msgid "Liputan Bebas, Analisis Mendalam"
+msgstr "Liputan Bebas, Analisis Mendalam"
+
+msgid "Deskriptor editorial yang dipaparkan dalam panel merah di atas kad hero. Ini memperkaya H1 halaman — ia tidak menggantikan nama laman. Nama laman dan tagline sentiasa disertakan dalam H1 sebagai teks tersembunyi untuk perangkak."
+msgstr "Deskriptor editorial yang dipaparkan dalam panel merah di atas kad hero. Ini memperkaya H1 halaman — ia tidak menggantikan nama laman. Nama laman dan tagline sentiasa disertakan dalam H1 sebagai teks tersembunyi untuk perangkak."
+
+msgid "Pengenalan laman utama"
+msgstr "Pengenalan laman utama"
+
+msgid "Deskripsi editorial penuh yang dipaparkan dalam panel biru gelap di sebelah tajuk. Sasarkan sekurang-kurangnya 100 patah perkataan merangkumi topik, kawasan, pendekatan editorial, dan keistimewaan laman ini — teks ini diindeks oleh enjin carian sebagai kandungan badan laman utama. Menyokong teks tebal, condong, dan pautan. Balut istilah utama dalam <strong> untuk menggunakan penekanan kata kunci warna krim. Biarkan kosong untuk memaparkan deskripsi lalai."
+msgstr "Deskripsi editorial penuh yang dipaparkan dalam panel biru gelap di sebelah tajuk. Sasarkan sekurang-kurangnya 100 patah perkataan merangkumi topik, kawasan, pendekatan editorial, dan keistimewaan laman ini — teks ini diindeks oleh enjin carian sebagai kandungan badan laman utama. Menyokong teks tebal, condong, dan pautan. Balut istilah utama dalam <strong> untuk menggunakan penekanan kata kunci warna krim. Biarkan kosong untuk memaparkan deskripsi lalai."
+
+#: index.php — mission strip fallbacks (2.8.4/2.8.6)
+msgid "<strong>UP6 Suara Semasa</strong> ialah portal berita bebas Malaysia yang menyampaikan <strong>liputan semasa</strong> merentasi politik, ekonomi, undang-undang, teknologi, sukan, dan kebudayaan — dengan keutamaan pada kejituan fakta dan <strong>analisis mendalam</strong>. Kami meliput isu tempatan dari setiap negeri di Malaysia, serantau ASEAN, dan <strong>berita global</strong> yang memberi kesan kepada rakyat Malaysia. Setiap laporan disemak oleh penyunting berpengalaman, dengan perspektif bebas daripada tekanan korporat atau politik."
+msgstr "<strong>UP6 Suara Semasa</strong> ialah portal berita bebas Malaysia yang menyampaikan <strong>liputan semasa</strong> merentasi politik, ekonomi, undang-undang, teknologi, sukan, dan kebudayaan — dengan keutamaan pada kejituan fakta dan <strong>analisis mendalam</strong>. Kami meliput isu tempatan dari setiap negeri di Malaysia, serantau ASEAN, dan <strong>berita global</strong> yang memberi kesan kepada rakyat Malaysia. Setiap laporan disemak oleh penyunting berpengalaman, dengan perspektif bebas daripada tekanan kriminat atau politik."
+
+#: includes/schema.php — WebPage headline/description fallbacks (2.8.4)
+msgid "Liputan Bebas, Analisis Mendalam"
+msgstr "Liputan Bebas, Analisis Mendalam"
+
+msgid "UP6 Suara Semasa ialah portal berita bebas Malaysia yang menyampaikan liputan semasa merentasi politik, ekonomi, undang-undang, teknologi, sukan, dan kebudayaan — dengan keutamaan pada kejituan fakta dan analisis mendalam. Kami meliput isu tempatan dari setiap negeri di Malaysia, serantau ASEAN, dan berita global yang memberi kesan kepada rakyat Malaysia."
+msgstr "UP6 Suara Semasa ialah portal berita bebas Malaysia yang menyampaikan liputan semasa merentasi politik, ekonomi, undang-undang, teknologi, sukan, dan kebudayaan — dengan keutamaan pada kejituan fakta dan analisis mendalam. Kami meliput isu tempatan dari setiap negeri di Malaysia, serantau ASEAN, dan berita global yang memberi kesan kepada rakyat Malaysia."
+
+#: footer.php — translatable defaults (2.8.7)
+msgid "Providing independent, high-quality journalism for the modern digital landscape."
+msgstr "Menyampaikan kewartawanan bebas dan berkualiti tinggi untuk landskap digital moden."
+
+#. translators: %s: four-digit year
+msgid "© %s UP6. All rights reserved."
+msgstr "© %s UP6. Hak cipta terpelihara."
+
+#: functions.php — AJAX error messages (2.8.7)
+msgid "Invalid request."
+msgstr "Permintaan tidak sah."
+
+msgid "Post not found."
+msgstr "Artikel tidak dijumpai."

@@ -240,7 +240,7 @@ function up6_customize_register( $wp_customize ) {
         'priority' => 120,
     ] );
     $wp_customize->add_setting( 'ss_footer_description', [
-        'default'           => 'Providing independent, high-quality journalism for the modern digital landscape.',
+        'default'           => '',
         'sanitize_callback' => 'sanitize_textarea_field',
     ] );
     $wp_customize->add_control( 'ss_footer_description', [
@@ -276,7 +276,7 @@ function up6_customize_register( $wp_customize ) {
         'type'    => 'email',
     ] );
     $wp_customize->add_setting( 'ss_copyright', [
-        'default'           => '© ' . date( 'Y' ) . ' UP6. All rights reserved.',
+        'default'           => '',
         'sanitize_callback' => 'sanitize_text_field',
     ] );
     $wp_customize->add_control( 'ss_copyright', [
@@ -704,6 +704,7 @@ function up6_avatar_profile_field( $user ) {
 
           </div>
           <input type="hidden" name="up6_avatar" id="up6_avatar" value="<?php echo $current; ?>">
+          <?php wp_nonce_field( 'up6_avatar_update', 'up6_avatar_nonce' ); ?>
         </td>
       </tr>
     </table>
@@ -760,6 +761,8 @@ add_action( 'admin_enqueue_scripts', 'up6_avatar_profile_field_enqueue' );
  */
 function up6_avatar_profile_save( $user_id ) {
     if ( ! current_user_can( 'edit_user', $user_id ) ) return;
+    if ( ! isset( $_POST['up6_avatar_nonce'] ) ) return;
+    if ( ! wp_verify_nonce( $_POST['up6_avatar_nonce'], 'up6_avatar_update' ) ) return;
     if ( ! isset( $_POST['up6_avatar'] ) ) return;
     update_user_meta( $user_id, 'up6_avatar', esc_url_raw( $_POST['up6_avatar'] ) );
 }
@@ -1233,7 +1236,7 @@ function up6_handle_vote() {
     $type    = sanitize_key( $_POST['type'] ?? '' );
 
     if ( ! $post_id || ! in_array( $type, [ 'up', 'down' ], true ) ) {
-        wp_send_json_error( [ 'message' => 'Invalid request.' ] );
+        wp_send_json_error( [ 'message' => __( 'Invalid request.', 'up6' ) ] );
     }
 
     if ( ! get_post( $post_id ) ) {
@@ -1348,6 +1351,28 @@ function up6_festive_icon() {
     if ( ! $svg ) {
         return;
     }
+
+    // Sanitize SVG before output — strip <script>, on* event attributes,
+    // javascript: hrefs, and any non-SVG/HTML tags. The allowlist covers all
+    // tags and attributes used in the bundled festive icon set.
+    $allowed_svg = [
+        'svg'      => [ 'xmlns' => true, 'viewbox' => true, 'width' => true, 'height' => true, 'fill' => true, 'role' => true, 'aria-hidden' => true ],
+        'g'        => [ 'fill' => true, 'stroke' => true, 'stroke-width' => true, 'transform' => true, 'opacity' => true ],
+        'path'     => [ 'd' => true, 'fill' => true, 'stroke' => true, 'stroke-width' => true, 'stroke-linecap' => true, 'stroke-linejoin' => true, 'opacity' => true, 'fill-rule' => true, 'clip-rule' => true ],
+        'circle'   => [ 'cx' => true, 'cy' => true, 'r' => true, 'fill' => true, 'stroke' => true, 'stroke-width' => true, 'opacity' => true ],
+        'ellipse'  => [ 'cx' => true, 'cy' => true, 'rx' => true, 'ry' => true, 'fill' => true, 'stroke' => true, 'opacity' => true ],
+        'rect'     => [ 'x' => true, 'y' => true, 'width' => true, 'height' => true, 'fill' => true, 'stroke' => true, 'rx' => true, 'ry' => true, 'opacity' => true ],
+        'polygon'  => [ 'points' => true, 'fill' => true, 'stroke' => true, 'stroke-width' => true, 'opacity' => true ],
+        'polyline' => [ 'points' => true, 'fill' => true, 'stroke' => true, 'stroke-width' => true, 'opacity' => true ],
+        'line'     => [ 'x1' => true, 'y1' => true, 'x2' => true, 'y2' => true, 'stroke' => true, 'stroke-width' => true, 'opacity' => true ],
+        'text'     => [ 'x' => true, 'y' => true, 'fill' => true, 'font-size' => true, 'font-family' => true, 'text-anchor' => true ],
+        'defs'     => [],
+        'clippath' => [ 'id' => true ],
+        'use'      => [ 'href' => true, 'xlink:href' => true, 'x' => true, 'y' => true, 'width' => true, 'height' => true ],
+        'title'    => [],
+        'desc'     => [],
+    ];
+    $svg = wp_kses( $svg, $allowed_svg );
 
     echo '<span class="festive-icon" aria-hidden="true" title="' . esc_attr( $known[ $slug ] ) . '">' . $svg . '</span>';
 }

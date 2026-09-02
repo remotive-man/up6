@@ -2,7 +2,7 @@
 Contributors: up6
 Requires at least: 6.4
 Tested up to: 6.9.3
-Requires PHP: 7.3
+Requires PHP: 8.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Template: twentytwentyfive
@@ -32,7 +32,7 @@ Set your site language to Bahasa Melayu and the entire interface — article byl
 * Load More button on archive and search pages — no full page reload
 * Reading time, published date with time, last-updated indicator, and view count in every article byline
 * Hidden Tags — mark certain tags to keep their articles out of public listings while still accessible by direct link
-* Built-in SEO — structured data for Google News, Open Graph tags for social sharing, canonical URLs, and noindex on pages that should not be indexed
+* Built-in SEO — structured data for Google News (JSON-LD NewsArticle, WebSite, Organization), microdata on the homepage intro for site name and description, Open Graph tags for social sharing, canonical URLs, and noindex on pages that should not be indexed
 * Built-in security scanner — scans installed themes for 18 malicious code patterns, blocks activation of compromised themes, SHA-256 file integrity checking, email alerts, scan history log
 * FAQ page with accordion layout, eligible for Google Rich Results
 * Eight ready-made page templates: About, Editorial Policy, Privacy Policy, Disclaimer, Contact, FAQ, Corrections, and The Meaning of 6
@@ -116,7 +116,7 @@ Add `define( 'SCRIPT_DEBUG', true );` to your `wp-config.php`. The theme will lo
 
 See CHANGELOG.md inside the theme folder for the full version history.
 
-Current version: 2.8.0
+Current version: 2.8.3
 
 == Upgrade Notice ==
 

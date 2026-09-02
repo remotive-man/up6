@@ -1,6 +1,6 @@
 # UP6 — WordPress Child Theme
 
-**Version:** 2.8.0 · **Parent theme:** Twenty Twenty-Five · **Requires WP:** 6.4+ · **Requires PHP:** 8.2+ · **License:** GPLv2+
+**Version:** 2.8.12 · **Parent theme:** Twenty Twenty-Five · **Requires WP:** 6.4+ · **Requires PHP:** 8.2+ · **License:** GPLv2+
 
 A zero-plugin editorial news child theme for the UP6 Malaysian news portal. Built on Twenty Twenty-Five with a deep blue / accent red / beige / gold design system representing the Jalur Gemilang, full Bahasa Melayu translation (583 strings), and a self-contained suite of editorial, SEO, and content-management features.
 
@@ -47,14 +47,14 @@ No plugins are required. Optional integrations:
 |---|---|
 | Contact Form 7 | Contact page template renders CF7 form via shortcode if form ID is configured in Theme Options |
 | Cipher Gate | Hidden tag filtering defers to the plugin when `CG_VERSION` constant is detected |
-| Yoast / RankMath | Canonical URL and `noindex` directives are skipped automatically when either plugin is detected. Open Graph and JSON-LD are always output by the theme — disable duplicate output in the SEO plugin's settings |
+| Yoast / RankMath | When either plugin is detected, the theme skips its own meta description, Open Graph, Twitter Card, canonical URL, and `noindex` output to avoid duplicates. JSON-LD schema (NewsArticle, BreadcrumbList, WebSite, Organization, FAQPage) is always output — it works alongside any SEO plugin with no conflict |
 
 ---
 
 ## Installation
 
 1. Ensure **Twenty Twenty-Five** is installed (Appearance → Themes → search "Twenty Twenty-Five").
-2. Upload `up6-2.8.0.zip` via **Appearance → Themes → Add New → Upload Theme**.
+2. Upload `up6-2.8.3.zip` via **Appearance → Themes → Add New → Upload Theme**.
 3. Activate **UP6**.
 4. Set site language: **Settings → General → Site Language → Bahasa Melayu** (for ms_MY translation).
 5. Configure: **Appearance → Theme Options** (tabbed admin page) and **Appearance → Customize** (site identity, footer, social).
@@ -63,7 +63,7 @@ No plugins are required. Optional integrations:
 
 ```bash
 wp theme install twentytwentyfive --activate
-wp theme install up6-2.8.0.zip --activate
+wp theme install up6-2.8.3.zip --activate
 wp option update WPLANG ms_MY
 ```
 
@@ -198,6 +198,8 @@ All six social URL fields (Facebook, X, Telegram, Instagram, Threads, WhatsApp).
 
 | Setting | Key | Default | Range | Sanitiser |
 |---|---|---|---|---|
+| Homepage heading (H1) | `up6_homepage_heading` | *(empty)* | text | `sanitize_text_field` |
+| Homepage introduction | `up6_homepage_intro` | *(empty)* | rich text (bold, italic, links) | `wp_kses_post` |
 | Category sections | `up6_homepage_cat_count` | 4 | 1–20 | `absint` |
 | Posts per category | `up6_homepage_posts_per_cat` | 3 | 1–12 | `absint` |
 | Most Recent posts | `up6_homepage_recent_count` | 5 | 0–50 | `absint` |
@@ -458,6 +460,17 @@ Dark mode variants defined for all `.policy-*` classes.
 
 **`.single-article`** — single post wrapper (`max-width: 64rem`); header spans full width, content children constrained to `54rem`.
 
+**`.up6-homepage-intro`** — homepage masthead strip above the hero card. CSS grid (`auto 1fr`); red badge left, navy description band right.
+
+| Class | Purpose |
+|---|---|
+| `.up6-homepage-intro` | Grid container; `background: --up6-deep`; `border-radius: 6px`; `overflow: hidden` |
+| `.up6-homepage-heading` | Red badge (`background: --up6-red`); uppercase DM Sans 800; white text; CSS chevron `::after` pointing right. Contains sr-only brand prefix + visible custom editorial label |
+| `.up6-homepage-tagline` | Site tagline rendered at top of description band; uppercase, 0.68rem, white at 40% opacity. Always output from `get_bloginfo('description')` |
+| `.up6-homepage-desc` | Description band; white text at 65% opacity; contains tagline + 100-word custom intro |
+
+Collapses to single-column stack at `≤640px` with chevron hidden. Dark mode: `#0f2333` container, `--up6-red-dk` badge.
+
 **`.article-card`** / `.card-*` — reusable card components: homepage grids, archive grids, search results, related news.
 
 ---
@@ -482,8 +495,8 @@ Defined in `functions.php`, available globally in the theme:
 | `up6_brand_inline()` | `up6_brand_inline( $content )` | `string` | Replace "UP6 Suara Semasa" with branded inline chip |
 | `up6_get_most_viewed_posts()` | `up6_get_most_viewed_posts( $count = 5 )` | `WP_Post[]` | Most-viewed posts within configured day range |
 | `up6_increment_post_views()` | `up6_increment_post_views()` | `void` | Increments `_up6_views` meta on singular post views (skips admins and bots) |
-| `up6_head_meta()` | `up6_head_meta()` | `void` (echoes) | Open Graph, Twitter Card, JSON-LD NewsArticle + BreadcrumbList |
-| `up6_contact_schema_json_ld()` | `up6_contact_schema_json_ld()` | `void` (echoes) | NewsMediaOrganization JSON-LD (contact page only) |
+| `up6_head_meta()` | `up6_head_meta()` | `void` (echoes) | Meta description, Open Graph, Twitter Card (skipped if Yoast/RankMath active), JSON-LD NewsArticle + BreadcrumbList (always output) |
+| `up6_contact_schema_json_ld()` | `up6_contact_schema_json_ld()` | `void` (echoes) | NewsMediaOrganization JSON-LD (contact page only, shares @id with homepage Organization) |
 | `up6_get_subtitle()` | `up6_get_subtitle( $post_id = null )` | `string` | Returns the subtitle for a post, or empty string if not set |
 | `up6_get_editor_picks()` | `up6_get_editor_picks( $count = 5 )` | `WP_Post[]` | One post per unique primary category, ordered by date — powers Pilihan Editor sidebar |
 | `up6_get_editor_pick_ids()` | `up6_get_editor_pick_ids( $count = 5 )` | `int[]` | Post IDs from editor picks — used to exclude these from homepage grids |
@@ -508,20 +521,44 @@ Defined in `functions.php`, available globally in the theme:
 
 ## Structured Data & SEO
 
-All generated without plugins, hooked to `wp_head`:
+All generated without plugins, hooked to `wp_head`. Defers to Yoast SEO or RankMath when detected.
 
-| Schema Type | Template | Priority | Content |
-|---|---|---|---|
-| `NewsArticle` | Single posts | 5 | headline, description, dates, author (Person with `name` + `url`), publisher (Organization + logo), image array, articleSection, keywords, inLanguage |
-| `BreadcrumbList` | Single posts | 5 | Home → Category → Post Title (mirrors visible breadcrumb) |
-| `NewsMediaOrganization` | Contact page | 6 | name, url, contactPoint, address (PostalAddress), telephone, email, sameAs (all social URLs), logo |
-| `FAQPage` | FAQ template | — | Question/Answer entities from `up6_faq` CPT (Google Rich Results eligible) |
+### Schema Markup (JSON-LD)
 
-Additional meta tags output on all pages: `<meta name="description">`, Open Graph (`og:site_name`, `og:title`, `og:description`, `og:url`, `og:type`, `og:locale`, `og:image`), Twitter Card (`twitter:card`, `twitter:title`, `twitter:description`, `twitter:image`). On article pages: `article:published_time`, `article:modified_time`, `article:author`, `article:section`, `article:tag`.
+| Schema Type | Where | Content |
+|---|---|---|
+| `NewsMediaOrganization` | **All pages** | `@id: site_url#organization`, name, url, logo (ImageObject with @id), email, sameAs (social URLs). Site-wide Knowledge Panel signal |
+| `WebSite` + `SearchAction` | Homepage | `@id: site_url#website`, site name, URL, language, publisher @id ref, search endpoint (`/carian/{query}`). Triggers sitelinks search box |
+| `NewsArticle` | Single posts | headline, description, dates, author (Person + url + bio + avatar), publisher (@id ref), image array, articleSection, keywords, inLanguage, `isAccessibleForFree`, `wordCount`, `speakable` (SpeakableSpecification targeting `.entry-title`, `.entry-excerpt`, `.up6-ringkasan`) |
+| `BreadcrumbList` | Single posts | Home → Category → Post Title (mirrors visible breadcrumb) |
+| `BreadcrumbList` | Category, tag, search, static pages | Home → Current page (category/tag name, search query, or page title) |
+| `NewsMediaOrganization` | Contact page | Same `@id`, plus contactPoint, address (PostalAddress), telephone, email |
+| `FAQPage` | FAQ template | Question/Answer entities from `up6_faq` CPT (Google Rich Results eligible) |
+
+### Schema Markup (Microdata)
+
+The homepage intro `<header>` carries inline microdata as a secondary schema layer alongside the JSON-LD above:
+
+| Element | Attribute | Value |
+|---|---|---|
+| `<header class="up6-homepage-intro">` | `itemscope itemtype` | `https://schema.org/WebSite` |
+| `<meta>` (hidden, inside header) | `itemprop="url"` | Homepage URL (`home_url('/')`) |
+| `<h1 class="up6-homepage-heading">` | `itemprop="name"` | `{site_name} — {tagline}: {custom_heading}` (brand is always the sr-only prefix; custom heading is the visible label) |
+| `<div class="up6-homepage-desc">` | `itemprop="description"` | Site tagline (always visible) + custom intro text (100+ words) |
+
+The `itemprop="name"` content always leads with the full brand identity (`get_bloginfo('name')` + `get_bloginfo('description')`) as hidden text, so the custom editorial heading enriches the H1 rather than replacing the site name as the page's primary signal.
+
+The site-wide `Organization`, homepage `WebSite`, contact page `Organization`, and every `NewsArticle` publisher all share the same `@id` (`site_url#organization`) — Google treats them as one entity, strengthening the Knowledge Panel signal across the entire site.
+
+### Meta Tags (OG, Twitter Card)
+
+Output on all pages when no SEO plugin is detected: `<meta name="description">`, Open Graph (`og:site_name`, `og:title`, `og:description`, `og:url`, `og:type`, `og:locale`, `og:image`), Twitter Card (`twitter:card`, `twitter:title`, `twitter:description`, `twitter:image`). On article pages: `article:published_time`, `article:modified_time`, `article:author`, `article:section`, `article:tag`.
+
+**Fully skipped when Yoast SEO or RankMath is active** — these plugins output their own meta tags. JSON-LD schema is always output regardless (it works alongside any plugin).
 
 ### Canonical URL
 
-`<link rel="canonical">` emitted on all front-end pages via `wp_get_canonical_url()` at `wp_head` priority 5. Skipped automatically when Yoast SEO (`wpseo_init`) or RankMath (`rankmath`) is detected.
+`<link rel="canonical">` emitted on all front-end pages via `wp_get_canonical_url()` at `wp_head` priority 5. Skipped automatically when Yoast SEO or RankMath is detected.
 
 ### Robots directives
 
@@ -535,10 +572,6 @@ Entirely skipped when Yoast SEO or RankMath is active — those plugins manage `
 ### Pagination signals
 
 `<link rel="prev">` and `<link rel="next">` output at `wp_head` priority 5 on paginated archives, search results, and the blog index. Only emitted when a previous or next page actually exists.
-
-### Google Fonts performance
-
-`<link rel="preconnect">` hints for `fonts.googleapis.com` and `fonts.gstatic.com` (with `crossorigin`) output at `wp_head` priority 1 — before the font stylesheet is resolved. Eliminates one DNS + TCP round-trip on first visit.
 
 ---
 

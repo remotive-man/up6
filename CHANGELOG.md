@@ -4,6 +4,191 @@ All notable changes to UP6 are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 Versions: Major (breaking/structural), Minor (new features), Patch (fixes/translations).
 
+## [2.8.12] — 2026-04-12
+
+### Security
+
+**`functions.php` — SVG output sanitization (HIGH)**
+- `up6_festive_icon()`: SVG file content is now passed through `wp_kses()` with an explicit allowlist of safe SVG tags and attributes before being echoed to the frontend. Strips `<script>`, inline event handlers (`onload`, `onerror`, etc.), and `javascript:` hrefs. The slug allowlist (path traversal prevention) remains as the outer gate; `wp_kses` is now the inner gate. Allowlist covers all tags present in the bundled festive icon set: `svg`, `g`, `path`, `circle`, `ellipse`, `rect`, `polygon`, `polyline`, `line`, `text`, `defs`, `clipPath`, `use`, `title`, `desc`.
+
+**`functions.php` — Avatar save nonce (MEDIUM)**
+- `up6_avatar_profile_save()`: Added explicit `wp_verify_nonce( $_POST['up6_avatar_nonce'], 'up6_avatar_update' )` check. WordPress core's `personal_options_update` hook already fires inside a core-verified nonce context, but the theme now holds its own independent nonce as defense-in-depth.
+- `up6_avatar_profile_field()`: Added `wp_nonce_field( 'up6_avatar_update', 'up6_avatar_nonce' )` hidden field output adjacent to the `up6_avatar` hidden input.
+
+**`includes/admin.php` — Safe redirect (MEDIUM)**
+- Site Editor redirect: `wp_redirect()` replaced with `wp_safe_redirect()`. Destination remains hardcoded to `admin_url( 'customize.php' )` so no open redirect was exploitable, but `wp_safe_redirect` is required by WordPress coding standards for all admin redirects.
+
+**`includes/schema.php` — Search query escaping (MEDIUM)**
+- `get_search_query()` wrapped in `esc_html()` before being passed to `sprintf()` in the WebPage schema `name` field. Value is JSON-encoded downstream (which provides its own escaping), but explicit escaping at the source is required practice.
+
+## [2.8.11] — 2026-04-12
+
+### Changed
+- **`style.css`** — removed `max-width: 58ch` from `.up6-homepage-desc-body`; description text now fills the full width of the blue panel.
+
+## [2.8.10] — 2026-04-12
+
+### Fixed
+
+**`style.css` — mission strip description not justified by Auto Justify Content plugin**
+
+AJC cannot justify `.up6-homepage-desc-body p` due to two independent blockers:
+
+1. **Scope gate** — AJC's `blog_only` scope bails on `! is_singular(['post', 'ce_article'])`. The front page is `is_front_page()`, not a singular post, so AJC's CSS never loads there regardless of scope setting.
+2. **Selector mismatch** — AJC's hardcoded `$targets` array covers `.entry-content p`, `.wp-block-post-content p`, `.article-content p`, and Elementor equivalents only. `.up6-homepage-desc-body p` is absent. No `apply_filters` hook exists for adding custom selectors.
+
+Fix: justification applied natively in `style.css` on `.up6-homepage-desc-body p` — `text-align: justify`, `text-justify: inter-word`, `text-align-last: left`, `hyphens: auto`, `overflow-wrap: break-word` — matching AJC's output exactly for article pages.
+
+## [2.8.9] — 2026-04-12
+
+### Fixed — description panel flex explosion
+
+**Root cause:** `.up6-homepage-desc` used `display: flex` (row direction). When `wp_kses_post()` output contained raw text nodes adjacent to `<a>` elements — as wp_editor's teeny mode can produce — each became a separate anonymous flex item, placing them side by side as three columns with the link floating in the middle.
+
+**`index.php`**
+- Wrapped `wp_kses_post` / fallback output in `<div class="up6-homepage-desc-body">`. The flex container now always receives exactly one block-level child regardless of editor output.
+- Applied `wpautop()` to `$hp_intro` before `wp_kses_post()` so that plain-text editor content without explicit `<p>` tags gets paragraph-wrapped, preventing bare text nodes from becoming flex items.
+
+**`style.css`**
+- `.up6-homepage-desc` — stripped all typography properties; now only handles panel background, padding, flex alignment, and border-radius.
+- New `.up6-homepage-desc-body` — carries font, size, line-height, colour, `width: 100%`, `max-width: 58ch`, and `column-count: 1` (prevents any inherited multi-column layout).
+- `strong`, `p`, `p + p`, `a`, `a:hover` selectors migrated from `.up6-homepage-desc` to `.up6-homepage-desc-body`.
+- Added `display: inline` to `.up6-homepage-desc-body a` explicitly, preventing parent theme overrides from making links block or inline-flex.
+- Added `min-width: 0` to `.up6-homepage-desc` to prevent flex child overflow.
+
+## [2.8.8] — 2026-04-12
+
+### Fixed
+
+**`includes/theme-options.php` — Homepage tab layout**
+- Eyebrow label and H1 heading fields now share a single `up6-field-row` (two-column grid) instead of each occupying their own half-width row. Removed stray backslash `\` on comment line that rendered as a literal character in the page.
+- Intro/description field promoted from inside a `up6-field-row` wrapper to a top-level `up6-field` block so it renders full-width as expected.
+- All three field labels and hint texts rewritten in Malay (ms-MY) directly in the PHP; English strings removed.
+
+**`style.css` — frontend link styles in description panel**
+- `.up6-homepage-desc a` — replaced `text-decoration: underline` with `border-bottom: 1px solid rgba(196,181,165,.45)` (softer beige rule on dark background). Added `:hover` state: `color: #ffffff`, `border-bottom-color: rgba(255,255,255,.6)`.
+
+**`languages/ms_MY.po` + `ms_MY.mo` — 15 missing strings added**
+- Mission strip eyebrow label, placeholder, and hint text
+- Mission strip H1 heading, placeholder, and hint text
+- Homepage introduction label and full hint text
+- Index.php fallback description (HTML with `<strong>` keywords)
+- Schema.php WebPage `headline` and `description` fallbacks
+- Footer description default: "Menyampaikan kewartawanan bebas…"
+- Copyright default: "© %s UP6. Hak cipta terpelihara."
+- AJAX errors: "Permintaan tidak sah." / "Artikel tidak dijumpai."
+- `.mo` recompiled: 654 entries.
+
+## [2.8.7] — 2026-04-12
+
+### Fixed — i18n translation pass
+
+**`footer.php`**
+- Footer description (`ss_footer_description`) — removed hardcoded English default from `get_theme_mod()` second argument; replaced with `?: __( 'Providing independent, high-quality journalism for the modern digital landscape.', 'up6' )` fallback at the read site so the string is extractable by `wp i18n make-pot`.
+- Copyright line (`ss_copyright`) — same pattern; default rebuilt as `sprintf( __( '© %s UP6. All rights reserved.', 'up6' ), date('Y') )` with `%s` translator comment for the year placeholder.
+
+**`functions.php`**
+- Customizer `add_setting` default for `ss_footer_description` cleared to `''`; translatable fallback handled in template.
+- Customizer `add_setting` default for `ss_copyright` cleared to `''`; translatable fallback handled in template.
+- `wp_send_json_error` messages `'Invalid request.'` and `'Post not found.'` wrapped in `__( '…', 'up6' )`.
+
+### Notes
+- Security scanner threat labels (`UP6_SCANNER_PATTERNS` values) intentionally left as English — these are technical security identifiers displayed in an admin debug table; translating them would reduce forensic precision.
+- Schema `availableLanguage => ['Malay', 'English']` left as-is — schema.org language name property values must remain in their canonical form.
+- All `wp_localize_script` i18n arrays were already fully wrapped in `__()` and required no changes.
+
+## [2.8.6] — 2026-04-11
+
+### Added
+- **Theme Options → Homepage — eyebrow label field** (`up6_homepage_eyebrow`) — new `sanitize_text_field` option; editable from the Homepage tab. Renders above the H1 in the red panel. Placeholder shows default "Misi Editorial"; leave blank to use the default.
+
+### Changed
+- **`index.php`** — eyebrow span now reads from `up6_homepage_eyebrow` option with `?: __( 'Misi Editorial', 'up6' )` fallback (was hardcoded).
+- **Theme Options heading field label** — relabelled from "Homepage heading (H1)" to "Mission strip — heading (H1)"; placeholder added showing default text.
+- **Theme Options intro field hint** — updated to reflect that the site tagline is no longer injected into the description panel; notes `<strong>` beige keyword emphasis and blank-field fallback.
+
+## [2.8.5] — 2026-04-11
+
+### Changed
+- **Mission strip — rounded corners** — `.up6-homepage-heading` gets `border-radius: 8px 0 0 8px`; `.up6-homepage-desc` gets `border-radius: 0 8px 8px 0`. Container `border-radius: 8px` for outer clip; `border-bottom` removed (panels are now self-bounding). Mobile stacked: heading `8px 8px 0 0`, desc `0 0 8px 8px`.
+- **Mission strip — subtle gradients** — red panel: `linear-gradient(135deg, #c73d2e 0%, #a8302a 100%)`; blue panel: `linear-gradient(135deg, #1e4560 0%, #162f42 100%)`. Chevron border colour updated to `#a8302a` (gradient end) for seamless join.
+
+## [2.8.4] — 2026-04-11
+
+### Changed
+- **Homepage mission strip** — redesigned `.up6-homepage-intro` block with combined two-panel layout: red left panel (eyebrow + H1 in Source Serif 4 700) with CSS chevron arrow, deep blue right panel (editorial description in Source Serif 4 0.8125rem/1.78). Replaces previous DM Sans uppercase treatment.
+- **H1 typography** — changed from `DM Sans 800 uppercase 1rem` to `Source Serif 4 700 proper-case 1.05rem`; white on red background; `<span class="up6-homepage-eyebrow">` added for "Misi Editorial" label (9px DM Sans, 60% white).
+- **Description typography** — changed from `DM Sans 0.78rem/1.55` to `Source Serif 4 0.8125rem/1.78`; `rgba(255,255,255,.82)` body colour; `<strong>` keyword emphasis uses `--up6-beige` (#C4B5A5).
+- **Fallback description copy** — default description rendered when `up6_homepage_intro` option is empty; 98-word SEO-optimised Malay editorial statement with natural keyword distribution.
+- **Chevron arrow** — updated from `0.7rem` borders to `14px`; z-index raised to 2.
+- **Mobile breakpoint** — chevron hidden via `display:none` (not `content:none`) on `≤640px`; panels stack cleanly; H1 scales to `0.9375rem`, description to `0.75rem`.
+- **Dark mode** — panels are self-contained (red/deep-blue backgrounds); removed `html.up6-dark` overrides for intro block (no longer required).
+- **`.up6-homepage-tagline`** — suppressed (`display:none`); site tagline "Berita Malaysia, Cakrawala Dunia" already present in the sticky header bar.
+
+### Added
+- **WebPage JSON-LD schema** (`includes/schema.php`) — new front-page-only `WebPage` node with `headline` (pulls from `up6_homepage_heading` option or fallback) and `description` (pulls from `up6_homepage_intro` or fallback). References `#website` and `#organization` @id anchors.
+
+### Fixed
+- **`readme.txt` PHP version mismatch** — `Requires PHP` corrected from `7.3` to `8.2` to match `style.css` and `README.md`.
+
+## [2.8.3] — 2026-04-10
+
+### Added
+- **Homepage heading (H1) field** in Theme Options → Homepage. Editorial descriptor rendered as the visible label in the red badge (e.g. "Liputan Bebas, Analisis Mendalam"). Leave empty to hide the intro strip.
+- **Homepage introduction field** in Theme Options → Homepage. Rich text editor (bold, italic, links) renders in the dark description band. Minimum 100 words recommended for SEO — covers topics, regions, editorial approach, and site differentiation. Textarea rows increased from 4 to 6.
+- **`.up6-homepage-intro`** CSS block: editorial masthead strip layout. Red `<h1>` badge with CSS chevron arrow pointing into a dark navy description band (`--up6-deep`). Heading in uppercase DM Sans 800 on red; description in white at 65% opacity. Collapses to single-column stack on mobile. Dark mode variant uses `#0f2333` navy and `--up6-red-dk` badge.
+- **`.up6-homepage-tagline`** CSS rule: site tagline (`get_bloginfo('description')`) rendered automatically above the custom intro text in the description band — uppercase, 0.68rem, 40% white opacity. Acts as a visual anchor connecting the nav-bar brand identity to the intro body copy.
+- When both fields are empty, a `sr-only` H1 with the site name is output (SEO fallback).
+
+### Changed
+- **H1 brand anchoring** — the `<h1>` now always includes the site name and tagline as a visually-hidden (`up6-sr-only`) prefix, followed by the custom heading field as the visible editorial label. The full H1 text seen by crawlers is: `"{site_name} — {tagline}: {custom_heading}"` (e.g. "UP6 Suara Semasa — Berita Malaysia, Cakrawala Dunia: Liputan Bebas, Analisis Mendalam"). The custom field enriches the H1; it does not replace the brand as the page's primary identity.
+- **Site tagline always rendered in body** — `get_bloginfo('description')` is output as a visible `<p class="up6-homepage-tagline">` at the top of the description column whenever the intro strip is shown. Previously the tagline only appeared in `<head>` meta tags; it now also exists as crawlable in-body text on the homepage.
+- **Homepage intro schema microdata** — `<header class="up6-homepage-intro">` carries `itemscope itemtype="https://schema.org/WebSite"`. Hidden `<meta itemprop="url">` anchors the entity. The `<h1>` carries `itemprop="name"` (brand + custom heading combined). The description `<div>` carries `itemprop="description"` (tagline + custom intro combined).
+- **Theme Options hints updated** — heading field hint explains the editorial descriptor role and brand-anchor behaviour; intro field hint specifies 100-word minimum with guidance on what to cover.
+
+---
+
+## [2.8.2] — 2026-03-28
+
+### SEO & AEO Audit Fixes
+
+**Speakable added to NewsArticle** — `SpeakableSpecification` with `cssSelector` targeting `.entry-title`, `.entry-excerpt`, `.up6-ringkasan`. Enables Google Assistant to read article headline, subtitle, and summary aloud. Competitive advantage — very few news sites implement this.
+
+**Homepage H1 added** — visually hidden `<h1>` outputs site name + tagline on the homepage. Every page now has exactly one H1. Uses `.up6-sr-only` utility class (accessible to crawlers and screen readers, hidden from layout).
+
+**Organization schema site-wide** — `NewsMediaOrganization` JSON-LD now fires on every page (was homepage-only). Includes `@id` anchor, logo with `ImageObject` + `@id`, email, sameAs. Strengthens Knowledge Panel signal across the entire site. Skipped when Yoast/RankMath active.
+
+**BreadcrumbList on non-post pages** — JSON-LD BreadcrumbList now outputs on category, tag, search, and static pages (was single posts only). Matches the visible `up6_breadcrumb()` output on these templates.
+
+**Author schema enriched** — NewsArticle `author` entity now includes `description` (bio) and `image` (avatar URL) when available, strengthening E-E-A-T author entity signals.
+
+**Image alt text fallback on cards** — card thumbnails now check attachment alt meta first, falling back to post title if empty. Prevents blank alt attributes when editors skip the media library alt field.
+
+**WebSite schema enhanced** — added `@id`, `publisher` reference to `#organization`, SEO plugin deferral.
+
+---
+
+## [2.8.1] — 2026-03-28
+
+### Schema & SEO Improvements
+
+**SEO plugin deferral fixed** — meta description, Open Graph, and Twitter Card tags now skip output when Yoast SEO or RankMath is detected. Previously only canonical URL and noindex deferred, causing duplicate meta tags on sites with an SEO plugin.
+
+**WebSite schema with SearchAction (new)** — homepage outputs a `WebSite` JSON-LD entity with a `SearchAction` pointing to `/carian/{query}`. Triggers the sitelinks search box in Google SERPs.
+
+**Organization schema on homepage (new)** — homepage outputs a `NewsMediaOrganization` entity with `@id: site_url#organization`, logo, and social `sameAs` links. Feeds the Google Knowledge Panel. Uses the same `@id` as the contact page Organization, so Google treats them as one entity.
+
+**NewsArticle enriched** — three new fields:
+- `isAccessibleForFree: true` — required by Google News for non-paywalled content
+- `wordCount` — computed from article content; signals article depth for AEO ranking
+- `publisher.@id` — links every article's publisher to the homepage Organization entity
+
+### Bug Fixes
+- `style.css` header declared `Requires PHP: 7.3` — corrected to `8.2`
+- `css/admin-options.css` still had `@import url('fonts.googleapis.com/...')` from before self-hosted fonts — removed (stale reference)
+
+---
+
 ## [2.7.32] — 2026-03-28
 
 Consolidates all changes from v2.7.1 through v2.7.18 into a thematic summary. Per-version detail preserved below.

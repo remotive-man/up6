@@ -158,34 +158,47 @@
     margin-bottom: 0.375rem;
 }
 
-.up6-field input[type="text"],
-.up6-field input[type="email"],
-.up6-field input[type="url"],
-.up6-field input[type="number"],
-.up6-field textarea {
+/* High-specificity selectors to override WP admin defaults */
+.up6-options-wrap .up6-field input[type="text"],
+.up6-options-wrap .up6-field input[type="email"],
+.up6-options-wrap .up6-field input[type="url"],
+.up6-options-wrap .up6-field input[type="number"],
+.up6-options-wrap .up6-field textarea {
     width: 100%;
     padding: 0.5625rem 0.75rem;
     font-family: var(--up6a-sans);
     font-size: 0.8125rem;
-    color: var(--up6a-deep);
-    background: var(--up6a-white);
-    border: 1px solid var(--up6a-border);
+    font-weight: 400;
+    color: #1a1a1a;
+    background: #ffffff;
+    border: 1.5px solid #c5c7cb;
     border-radius: 0.375rem;
     outline: none;
     transition: border-color 0.15s, box-shadow 0.15s;
     box-sizing: border-box;
+    box-shadow: inset 0 1px 2px rgba(0,0,0,.06);
+    line-height: 1.5;
+    min-height: unset;
+    margin: 0;
 }
-.up6-field input:focus,
-.up6-field textarea:focus {
+.up6-options-wrap .up6-field input[type="text"]:hover,
+.up6-options-wrap .up6-field input[type="email"]:hover,
+.up6-options-wrap .up6-field input[type="url"]:hover,
+.up6-options-wrap .up6-field input[type="number"]:hover,
+.up6-options-wrap .up6-field textarea:hover {
+    border-color: #a0a3a8;
+}
+.up6-options-wrap .up6-field input:focus,
+.up6-options-wrap .up6-field textarea:focus {
     border-color: var(--up6a-mid);
-    box-shadow: 0 0 0 2px rgba(46,88,113,.1);
+    box-shadow: 0 0 0 3px rgba(46,88,113,.12), inset 0 1px 2px rgba(0,0,0,.04);
 }
 
-.up6-field input[type="number"] {
+.up6-options-wrap .up6-field input[type="number"] {
     width: 6rem;
 }
 
-.up6-field textarea {
+.up6-options-wrap .up6-field textarea {
     resize: vertical;
     line-height: 1.6;
 }

@@ -36,6 +36,45 @@ get_header();
     <main id="main" class="site-main" role="main">
 
       <?php
+      // ── Homepage heading + intro (Theme Options → Homepage) ────
+      // The H1 always anchors on the brand identity (site name + tagline)
+      // via a visually-hidden prefix. The custom heading field is an editorial
+      // descriptor that enriches — not replaces — the brand as the page H1.
+      // The site tagline is always rendered visibly in the description column
+      // so crawlers see it as in-body text, not just in the <head> meta tags.
+      $hp_heading   = up6_opt( 'up6_homepage_heading' );
+      $hp_intro     = up6_opt( 'up6_homepage_intro' );
+      $hp_eyebrow   = up6_opt( 'up6_homepage_eyebrow' ) ?: __( 'Misi Editorial', 'up6' );
+      $site_name    = get_bloginfo( 'name' );
+      $site_tagline = get_bloginfo( 'description' );
+      if ( $hp_heading || $hp_intro ) : ?>
+        <header class="up6-homepage-intro" itemscope itemtype="https://schema.org/WebSite">
+          <meta itemprop="url" content="<?php echo esc_url( home_url( '/' ) ); ?>">
+
+          <?php /* H1: sr-only prefix anchors brand identity for crawlers.
+                   Eyebrow span provides editorial context above the visible heading.
+                   custom heading is the visible H1 label in the red left panel. */ ?>
+          <h1 class="up6-homepage-heading" itemprop="name">
+            <span class="up6-sr-only"><?php echo esc_html( $site_name ); ?><?php if ( $site_tagline ) : ?> — <?php echo esc_html( $site_tagline ); ?><?php endif; ?><?php if ( $hp_heading ) : ?>: <?php endif; ?></span>
+            <span class="up6-homepage-eyebrow"><?php echo esc_html( $hp_eyebrow ); ?></span>
+            <span class="up6-homepage-heading-text"><?php echo $hp_heading ? esc_html( $hp_heading ) : esc_html( $site_name ); ?></span>
+          </h1>
+
+          <div class="up6-homepage-desc" itemprop="description">
+            <div class="up6-homepage-desc-body">
+            <?php if ( $hp_intro ) : ?>
+              <?php echo wpautop( wp_kses_post( $hp_intro ) ); ?>
+            <?php else : ?>
+              <p><?php echo wp_kses( __( '<strong>UP6 Suara Semasa</strong> ialah portal berita bebas Malaysia yang menyampaikan <strong>liputan semasa</strong> merentasi politik, ekonomi, undang-undang, teknologi, sukan, dan kebudayaan — dengan keutamaan pada kejituan fakta dan <strong>analisis mendalam</strong>. Kami meliput isu tempatan dari setiap negeri di Malaysia, serantau ASEAN, dan <strong>berita global</strong> yang memberi kesan kepada rakyat Malaysia. Setiap laporan disemak oleh penyunting berpengalaman, dengan perspektif bebas daripada tekanan korporat atau politik.', 'up6' ), [ 'strong' => [] ] ); ?></p>
+            <?php endif; ?>
+            </div>
+          </div>
+        </header>
+      <?php else : ?>
+        <h1 class="up6-sr-only"><?php echo esc_html( $site_name ); ?></h1>
+      <?php endif; ?>
+
+      <?php
       // =============================================================
       // HERO: sticky/featured post → fallback to most recent
       // =============================================================

@@ -184,7 +184,7 @@ add_action( 'current_screen', function ( $screen ) {
     if ( $screen->id !== 'site-editor' ) return;
     if ( ! current_user_can( 'edit_theme_options' ) ) return;
 
-    wp_redirect( add_query_arg(
+    wp_safe_redirect( add_query_arg(
         [ 'up6_editor_notice' => '1' ],
         admin_url( 'customize.php' )
     ) );

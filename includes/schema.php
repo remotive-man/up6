@@ -19,6 +19,11 @@ defined( 'ABSPATH' ) || exit;
    ============================================================= */
 function up6_head_meta() {
 
+    // ── Defer to Yoast SEO or RankMath if active ────────────────
+    // These plugins output their own meta description, OG, and Twitter tags.
+    // We only output JSON-LD schema (which works alongside any plugin).
+    $has_seo_plugin = function_exists( 'wpseo_init' ) || function_exists( 'rankmath' );
+
     $site_name = get_bloginfo( 'name' );
     $site_url  = home_url( '/' );
 
@@ -49,50 +54,109 @@ function up6_head_meta() {
 
     $desc = esc_attr( wp_strip_all_tags( $desc ) );
 
-    // ── Meta description ───────────────────────────────────────
-    echo "\n<!-- UP6 SEO -->\n";
-    echo '<meta name="description" content="' . $desc . '">' . "\n";
+    // ── Meta description + OG + Twitter (skip if SEO plugin handles it) ──
+    if ( ! $has_seo_plugin ) {
 
-    // ── Open Graph ─────────────────────────────────────────────
-    echo "\n<!-- UP6 Open Graph -->\n";
-    echo '<meta property="og:site_name" content="' . esc_attr( $site_name ) . '">' . "\n";
-    echo '<meta property="og:title"     content="' . esc_attr( $title ) . '">' . "\n";
-    echo '<meta property="og:description" content="' . $desc . '">' . "\n";
-    echo '<meta property="og:url"       content="' . esc_url( $url ) . '">' . "\n";
-    echo '<meta property="og:type"      content="' . esc_attr( $og_type ) . '">' . "\n";
-    echo '<meta property="og:locale"    content="' . esc_attr( str_replace( '-', '_', get_bloginfo( 'language' ) ) ) . '">' . "\n";
-    if ( $thumb_url ) {
-        echo '<meta property="og:image" content="' . esc_url( $thumb_url ) . '">' . "\n";
-        echo '<meta property="og:image:width"  content="1200">' . "\n";
-        echo '<meta property="og:image:height" content="675">' . "\n";
-    }
-    if ( $og_type === 'article' ) {
-        echo '<meta property="article:published_time" content="' . esc_attr( $pub_date ) . '">' . "\n";
-        echo '<meta property="article:modified_time"  content="' . esc_attr( $mod_date ) . '">' . "\n";
-        echo '<meta property="article:author"         content="' . esc_attr( $author ) . '">' . "\n";
-        if ( $section ) {
-            echo '<meta property="article:section" content="' . esc_attr( $section ) . '">' . "\n";
+        echo "\n<!-- UP6 SEO -->\n";
+        echo '<meta name="description" content="' . $desc . '">' . "\n";
+
+        // ── Open Graph ─────────────────────────────────────────
+        echo "\n<!-- UP6 Open Graph -->\n";
+        echo '<meta property="og:site_name" content="' . esc_attr( $site_name ) . '">' . "\n";
+        echo '<meta property="og:title"     content="' . esc_attr( $title ) . '">' . "\n";
+        echo '<meta property="og:description" content="' . $desc . '">' . "\n";
+        echo '<meta property="og:url"       content="' . esc_url( $url ) . '">' . "\n";
+        echo '<meta property="og:type"      content="' . esc_attr( $og_type ) . '">' . "\n";
+        echo '<meta property="og:locale"    content="' . esc_attr( str_replace( '-', '_', get_bloginfo( 'language' ) ) ) . '">' . "\n";
+        if ( $thumb_url ) {
+            echo '<meta property="og:image" content="' . esc_url( $thumb_url ) . '">' . "\n";
+            echo '<meta property="og:image:width"  content="1200">' . "\n";
+            echo '<meta property="og:image:height" content="675">' . "\n";
         }
-        $tags = get_the_tags();
-        if ( $tags ) {
-            foreach ( $tags as $tag ) {
-                echo '<meta property="article:tag" content="' . esc_attr( $tag->name ) . '">' . "\n";
+        if ( $og_type === 'article' ) {
+            echo '<meta property="article:published_time" content="' . esc_attr( $pub_date ) . '">' . "\n";
+            echo '<meta property="article:modified_time"  content="' . esc_attr( $mod_date ) . '">' . "\n";
+            echo '<meta property="article:author"         content="' . esc_attr( $author ) . '">' . "\n";
+            if ( $section ) {
+                echo '<meta property="article:section" content="' . esc_attr( $section ) . '">' . "\n";
+            }
+            $tags = get_the_tags();
+            if ( $tags ) {
+                foreach ( $tags as $tag ) {
+                    echo '<meta property="article:tag" content="' . esc_attr( $tag->name ) . '">' . "\n";
+                }
             }
         }
-    }
 
-    // ── Twitter Card ───────────────────────────────────────────
-    echo "\n<!-- UP6 Twitter Card -->\n";
-    $card_type = $thumb_url ? 'summary_large_image' : 'summary';
-    echo '<meta name="twitter:card"        content="' . $card_type . '">' . "\n";
-    echo '<meta name="twitter:title"       content="' . esc_attr( $title ) . '">' . "\n";
-    echo '<meta name="twitter:description" content="' . $desc . '">' . "\n";
-    if ( $thumb_url ) {
-        echo '<meta name="twitter:image" content="' . esc_url( $thumb_url ) . '">' . "\n";
-    }
+        // ── Twitter Card ───────────────────────────────────────
+        echo "\n<!-- UP6 Twitter Card -->\n";
+        $card_type = $thumb_url ? 'summary_large_image' : 'summary';
+        echo '<meta name="twitter:card"        content="' . $card_type . '">' . "\n";
+        echo '<meta name="twitter:title"       content="' . esc_attr( $title ) . '">' . "\n";
+        echo '<meta name="twitter:description" content="' . $desc . '">' . "\n";
+        if ( $thumb_url ) {
+            echo '<meta name="twitter:image" content="' . esc_url( $thumb_url ) . '">' . "\n";
+        }
+
+    } // end SEO plugin deferral
 
     // ── JSON-LD NewsArticle (single posts only) ────────────────
     if ( ! is_singular( 'post' ) ) {
+
+        // ── BreadcrumbList for non-post pages ─────────────────
+        // Matches the visible up6_breadcrumb() output on these templates
+        $bc_items = [
+            [
+                '@type'    => 'ListItem',
+                'position' => 1,
+                'name'     => __( 'Home', 'up6' ),
+                'item'     => home_url( '/' ),
+            ],
+        ];
+        $bc_pos = 2;
+
+        if ( is_category() ) {
+            $bc_items[] = [
+                '@type'    => 'ListItem',
+                'position' => $bc_pos,
+                'name'     => single_cat_title( '', false ),
+                'item'     => get_category_link( get_queried_object_id() ),
+            ];
+        } elseif ( is_tag() ) {
+            $bc_items[] = [
+                '@type'    => 'ListItem',
+                'position' => $bc_pos,
+                'name'     => single_tag_title( '', false ),
+                'item'     => get_tag_link( get_queried_object_id() ),
+            ];
+        } elseif ( is_search() ) {
+            $bc_items[] = [
+                '@type'    => 'ListItem',
+                'position' => $bc_pos,
+                'name'     => sprintf( __( 'Search: %s', 'up6' ), esc_html( get_search_query() ) ),
+            ];
+        } elseif ( is_page() && ! is_front_page() ) {
+            $bc_items[] = [
+                '@type'    => 'ListItem',
+                'position' => $bc_pos,
+                'name'     => get_the_title(),
+                'item'     => get_permalink(),
+            ];
+        }
+
+        // Only output if we have a second crumb (skip bare homepage)
+        if ( count( $bc_items ) > 1 ) {
+            $bc_schema = [
+                '@context'        => 'https://schema.org',
+                '@type'           => 'BreadcrumbList',
+                'itemListElement' => $bc_items,
+            ];
+            echo "\n<!-- UP6 BreadcrumbList Schema -->\n";
+            echo '<script type="application/ld+json">' . "\n";
+            echo wp_json_encode( $bc_schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT );
+            echo "\n</script>\n";
+        }
+
         return;
     }
 
@@ -125,25 +189,28 @@ function up6_head_meta() {
     $sections    = $cat_objects ? wp_list_pluck( $cat_objects, 'name' ) : [];
 
     $schema = [
-        '@context'         => 'https://schema.org',
-        '@type'            => 'NewsArticle',
-        'headline'         => get_the_title(),
-        'description'      => wp_strip_all_tags( has_excerpt() ? get_the_excerpt() : wp_trim_words( get_the_content(), 30, '' ) ),
-        'url'              => get_permalink(),
-        'datePublished'    => get_the_date( 'c' ),
-        'dateModified'     => get_the_modified_date( 'c' ),
-        'inLanguage'       => get_bloginfo( 'language' ),
-        'mainEntityOfPage' => [
+        '@context'            => 'https://schema.org',
+        '@type'               => 'NewsArticle',
+        'headline'            => get_the_title(),
+        'description'         => wp_strip_all_tags( has_excerpt() ? get_the_excerpt() : wp_trim_words( get_the_content(), 30, '' ) ),
+        'url'                 => get_permalink(),
+        'datePublished'       => get_the_date( 'c' ),
+        'dateModified'        => get_the_modified_date( 'c' ),
+        'inLanguage'          => get_bloginfo( 'language' ),
+        'isAccessibleForFree' => true,
+        'wordCount'           => str_word_count( wp_strip_all_tags( get_the_content() ) ),
+        'mainEntityOfPage'    => [
             '@type' => 'WebPage',
             '@id'   => get_permalink(),
         ],
-        'author'           => [
+        'author'              => [
             '@type' => 'Person',
             'name'  => get_the_author_meta( 'display_name' ),
             'url'   => $author_url,
         ],
-        'publisher'        => [
+        'publisher'           => [
             '@type' => 'Organization',
+            '@id'   => $site_url . '#organization',
             'name'  => $site_name,
             'url'   => $site_url,
         ],
@@ -163,6 +230,27 @@ function up6_head_meta() {
             '@type' => 'ImageObject',
             'url'   => $logo_url,
         ];
+    }
+
+    // Speakable — marks headline, excerpt, and summary for Google Assistant TTS
+    $schema['speakable'] = [
+        '@type'       => 'SpeakableSpecification',
+        'cssSelector' => [
+            '.entry-title',
+            '.entry-excerpt',
+            '.up6-ringkasan',
+        ],
+    ];
+
+    // Enrich author with bio and avatar
+    $author_id = get_the_author_meta( 'ID' );
+    $author_bio = get_the_author_meta( 'description', $author_id );
+    if ( $author_bio ) {
+        $schema['author']['description'] = wp_strip_all_tags( $author_bio );
+    }
+    $avatar_url = get_avatar_url( $author_id, [ 'size' => 96 ] );
+    if ( $avatar_url ) {
+        $schema['author']['image'] = $avatar_url;
     }
 
     echo "\n<!-- UP6 NewsArticle Schema -->\n";
@@ -208,6 +296,140 @@ function up6_head_meta() {
     echo "\n</script>\n";
 }
 add_action( 'wp_head', 'up6_head_meta', 5 );
+
+/* =============================================================
+   HOMEPAGE SCHEMA — WebSite + SearchAction (sitelinks search box)
+   Google uses WebSite schema to show a search box directly in SERPs.
+   Only needed on the front page.
+   @since 2.8
+   ============================================================= */
+add_action( 'wp_head', function (): void {
+    if ( ! is_front_page() ) return;
+    if ( function_exists( 'wpseo_init' ) || function_exists( 'rankmath' ) ) return;
+
+    $site_name = get_bloginfo( 'name' );
+    $site_url  = home_url( '/' );
+
+    $website = [
+        '@context'      => 'https://schema.org',
+        '@type'         => 'WebSite',
+        '@id'           => $site_url . '#website',
+        'name'          => $site_name,
+        'url'           => $site_url,
+        'inLanguage'    => get_bloginfo( 'language' ),
+        'publisher'     => [ '@id' => $site_url . '#organization' ],
+        'potentialAction' => [
+            '@type'       => 'SearchAction',
+            'target'      => [
+                '@type'       => 'EntryPoint',
+                'urlTemplate' => home_url( '/carian/{search_term_string}' ),
+            ],
+            'query-input' => 'required name=search_term_string',
+        ],
+    ];
+
+    echo "\n<!-- UP6 WebSite Schema -->\n";
+    echo '<script type="application/ld+json">' . "\n";
+    echo wp_json_encode( $website, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT );
+    echo "\n</script>\n";
+}, 4 );
+
+/* =============================================================
+   HOMEPAGE SCHEMA — WebPage with headline + description
+   Binds the editorial H1 ("Liputan Bebas, Analisis Mendalam")
+   and the frontpage description to a WebPage node, giving
+   Google a structured source for the featured snippet headline
+   and knowledge panel description fields.
+   @since 2.8.4
+   ============================================================= */
+add_action( 'wp_head', function (): void {
+    if ( ! is_front_page() ) return;
+    if ( function_exists( 'wpseo_init' ) || function_exists( 'rankmath' ) ) return;
+
+    $site_url  = home_url( '/' );
+    $site_name = get_bloginfo( 'name' );
+    $headline  = up6_opt( 'up6_homepage_heading' )
+        ?: __( 'Liputan Bebas, Analisis Mendalam', 'up6' );
+    $intro     = wp_strip_all_tags( up6_opt( 'up6_homepage_intro' )
+        ?: __( 'UP6 Suara Semasa ialah portal berita bebas Malaysia yang menyampaikan liputan semasa merentasi politik, ekonomi, undang-undang, teknologi, sukan, dan kebudayaan — dengan keutamaan pada kejituan fakta dan analisis mendalam. Kami meliput isu tempatan dari setiap negeri di Malaysia, serantau ASEAN, dan berita global yang memberi kesan kepada rakyat Malaysia.', 'up6' ) );
+
+    $webpage = [
+        '@context'    => 'https://schema.org',
+        '@type'       => 'WebPage',
+        '@id'         => $site_url . '#webpage',
+        'url'         => $site_url,
+        'name'        => $site_name . ' \u2014 ' . get_bloginfo( 'description' ),
+        'headline'    => $headline,
+        'description' => $intro,
+        'inLanguage'  => get_bloginfo( 'language' ),
+        'isPartOf'    => [ '@id' => $site_url . '#website' ],
+        'about'       => [ '@id' => $site_url . '#organization' ],
+    ];
+
+    echo "\n<!-- UP6 WebPage Schema (front page) -->\n";
+    echo '<script type="application/ld+json">' . "\n";
+    echo wp_json_encode( $webpage, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT );
+    echo "\n</script>\n";
+}, 4 );
+
+/* =============================================================
+   SITE-WIDE SCHEMA — Organization (Knowledge Panel)
+   Fires on every page so Google consistently associates the
+   site identity. Uses @id anchor referenced by NewsArticle
+   publisher and WebSite publisher.
+   @since 2.8.2
+   ============================================================= */
+add_action( 'wp_head', function (): void {
+    if ( function_exists( 'wpseo_init' ) || function_exists( 'rankmath' ) ) return;
+
+    $site_name = get_bloginfo( 'name' );
+    $site_url  = home_url( '/' );
+
+    $logo_url       = '';
+    $custom_logo_id = get_theme_mod( 'custom_logo' );
+    if ( $custom_logo_id ) {
+        $logo_url = wp_get_attachment_image_url( $custom_logo_id, 'full' );
+    }
+
+    $social_keys = [
+        'ss_social_facebook', 'ss_social_x', 'ss_social_instagram',
+        'ss_social_telegram', 'ss_social_threads', 'ss_social_whatsapp',
+    ];
+    $same_as = [];
+    foreach ( $social_keys as $key ) {
+        $url = up6_opt( $key );
+        if ( ! empty( $url ) ) $same_as[] = esc_url_raw( $url );
+    }
+
+    $org = [
+        '@context' => 'https://schema.org',
+        '@type'    => 'NewsMediaOrganization',
+        '@id'      => $site_url . '#organization',
+        'name'     => $site_name,
+        'url'      => $site_url,
+    ];
+    if ( $logo_url ) {
+        $org['logo'] = [
+            '@type' => 'ImageObject',
+            '@id'   => $site_url . '#logo',
+            'url'   => esc_url_raw( $logo_url ),
+        ];
+        $org['image'] = [ '@id' => $site_url . '#logo' ];
+    }
+    if ( ! empty( $same_as ) ) {
+        $org['sameAs'] = $same_as;
+    }
+
+    $email = up6_opt( 'ss_contact_email' );
+    if ( $email ) {
+        $org['email'] = sanitize_email( $email );
+    }
+
+    echo "\n<!-- UP6 Organization Schema (site-wide) -->\n";
+    echo '<script type="application/ld+json">' . "\n";
+    echo wp_json_encode( $org, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT );
+    echo "\n</script>\n";
+}, 4 );
 
 /* =============================================================
    SEO — Canonical URL

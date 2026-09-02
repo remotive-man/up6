@@ -15,7 +15,17 @@
   <?php if ( has_post_thumbnail() ) : ?>
     <div class="card-thumb">
       <a href="<?php the_permalink(); ?>" tabindex="-1" aria-hidden="true">
-        <?php the_post_thumbnail( 'ss-card', [ 'loading' => 'lazy' ] ); ?>
+        <?php
+        $thumb_id  = get_post_thumbnail_id();
+        $thumb_alt = get_post_meta( $thumb_id, '_wp_attachment_image_alt', true );
+        if ( ! $thumb_alt ) {
+            $thumb_alt = get_the_title();
+        }
+        the_post_thumbnail( 'ss-card', [
+            'loading' => 'lazy',
+            'alt'     => esc_attr( $thumb_alt ),
+        ] );
+        ?>
       </a>
     </div>
   <?php endif; ?>

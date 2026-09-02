@@ -76,6 +76,11 @@ Items from previous roadmap versions that have been implemented:
 
 | Item | Version | Notes |
 |---|---|---|
+| Homepage intro CSS redesign | v2.8.3 | Editorial masthead strip: red H1 badge + CSS chevron + dark navy description band. Replaces plain flex layout with bottom border |
+| Homepage H1 brand anchoring | v2.8.3 | H1 always leads with sr-only `{site_name} — {tagline}` prefix; custom heading field is the visible editorial label that enriches, not replaces, the brand identity |
+| Site tagline in body | v2.8.3 | `get_bloginfo('description')` rendered as visible `<p class="up6-homepage-tagline">` inside description band — crawlable in-body text, not just `<head>` meta |
+| Homepage intro microdata | v2.8.3 | `<header>` carries `itemscope itemtype="https://schema.org/WebSite"`; `<h1>` gets `itemprop="name"` (brand + custom heading), description div gets `itemprop="description"` (tagline + 100-word intro) |
+| Homepage intro 100-word minimum | v2.8.3 | Theme Options textarea rows increased to 6; hint text updated to specify 100-word minimum with coverage guidance |
 | View counter deduplication | v2.7.15 | Cookie-based (`up6_viewed_{post_id}`, 24h TTL) |
 | Article voting | v2.7.9–v2.7.10 | Thumbs up/down, AJAX, configurable threshold/label |
 | Theme security scanner | v2.7.1–v2.7.2 | 18 patterns, SHA-256 integrity, email alerts, admin dashboard |
@@ -106,6 +111,7 @@ All UP6 versions share the same settings storage format (WordPress theme mods). 
 
 | Version | Change |
 |---|---|
+| 2.8.3 | Added homepage intro CSS redesign and microdata to Recently Completed; updated document version |
 | 2.7.32 | Added Recently Completed table; updated functions.php line count (2,167); marked view counter dedup as done; added homepage fragment caching to near-term; updated jQuery dependency note |
 | 2.7.0 | Repurposed from breaking-changes log to enhancement roadmap and planning document |
 | 2.6.24 | Customizer removal noted; first formal roadmap entries added |

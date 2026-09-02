@@ -5,7 +5,7 @@ Description: A child theme of Twenty Twenty-Five for UP6 — a Malaysian editori
 Author: UP6
 Author URI: https://up6.org
 Template: twentytwentyfive
-Version: 2.8.0
+Version: 2.8.12
 Requires at least: 6.4
 Requires PHP: 8.2
 License: GNU General Public License v2 or later
@@ -71,6 +71,19 @@ a { color: var(--up6-deep); text-decoration: none; }
 a:hover { color: var(--up6-red); }
 
 img { max-width: 100%; height: auto; display: block; }
+
+/* Visually hidden but accessible to screen readers and search crawlers */
+.up6-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
 
 .site { display: flex; flex-direction: column; min-height: 100vh; }
 #content { flex: 1; }
@@ -852,6 +865,167 @@ html.up6-dark .footer-bar {
   font-size: 0.95rem;
   color: rgba(255,255,255,.6);
   margin-top: 0.75rem;
+}
+
+/* =============================================================
+   HOMEPAGE INTRO — H1 heading + editorial description
+   Controllable from Theme Options → Homepage.
+   Hidden entirely when both fields are empty.
+   ============================================================= */
+/* ── Homepage Intro — editorial masthead strip ──────────────────── */
+/* =============================================================
+   HOMEPAGE MISSION STRIP
+   Combined concept: red left panel (eyebrow + H1) with CSS
+   chevron arrow → deep blue right panel (editorial description).
+   Self-contained in dark mode — no html.up6-dark overrides needed.
+   @since 2.8.4
+   ============================================================= */
+.up6-homepage-intro {
+  display: flex;
+  align-items: stretch;
+  margin-bottom: 2rem;
+  border-bottom: none;
+  overflow: visible;
+  border-radius: 8px;
+}
+
+/* ── Left panel: red gradient, eyebrow + H1 ── */
+.up6-homepage-heading {
+  font-family: var(--up6-serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  white-space: normal;
+  margin: 0;
+  padding: 1rem 1.25rem 1rem 1rem;
+  background: linear-gradient(135deg, #c73d2e 0%, #a8302a 100%);
+  flex: 0 0 auto;
+  max-width: 300px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  border-radius: 8px 0 0 8px;
+}
+
+/* Eyebrow label inside the heading panel */
+.up6-homepage-eyebrow {
+  display: block;
+  font-family: var(--up6-sans);
+  font-size: 0.5625rem;       /* 9px */
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+  margin-bottom: 0.35rem;
+}
+
+/* Arrow chevron bridging left panel → right panel */
+.up6-homepage-heading::after {
+  content: '';
+  position: absolute;
+  right: -14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-top: 22px solid transparent;
+  border-bottom: 22px solid transparent;
+  border-left: 14px solid #a8302a;
+  z-index: 2;
+}
+
+.up6-homepage-heading::before {
+  content: none;
+}
+
+/* ── Right panel: deep blue gradient, editorial description ── */
+.up6-homepage-desc {
+  flex: 1;
+  background: linear-gradient(135deg, #1e4560 0%, #162f42 100%);
+  margin: 0;
+  padding: 1rem 1.5rem 1rem 2rem;
+  display: flex;
+  align-items: center;
+  border-radius: 0 8px 8px 0;
+  min-width: 0;
+}
+
+/* Inner wrapper — single flex child, prevents anonymous text-node flex items */
+.up6-homepage-desc-body {
+  font-family: var(--up6-serif);
+  font-size: 0.8125rem;
+  line-height: 1.78;
+  color: rgba(255, 255, 255, 0.82);
+  width: 100%;
+  column-count: 1;
+}
+
+/* Keyword emphasis — beige token for natural SEO signals */
+.up6-homepage-desc-body strong {
+  color: var(--up6-beige);
+  font-weight: 600;
+  font-style: normal;
+}
+
+/* Tagline (site description) — suppress; already in header */
+.up6-homepage-tagline {
+  display: none;
+}
+
+.up6-homepage-desc-body p {
+  margin: 0;
+  text-align: justify;
+  text-justify: inter-word;
+  text-align-last: left;
+  -webkit-hyphens: auto;
+  -ms-hyphens: auto;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+.up6-homepage-desc-body p + p {
+  margin-top: 0.5rem;
+}
+
+.up6-homepage-desc-body a {
+  display: inline;
+  color: var(--up6-beige);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(196, 181, 165, 0.45);
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.up6-homepage-desc-body a:hover {
+  color: #ffffff;
+  border-bottom-color: rgba(255, 255, 255, 0.6);
+}
+
+/* ── Mobile: stack panels, hide chevron ── */
+@media (max-width: 640px) {
+  .up6-homepage-intro {
+    flex-direction: column;
+  }
+  .up6-homepage-heading {
+    max-width: 100%;
+    padding: 0.75rem 1rem;
+    font-size: 0.9375rem;
+    border-radius: 8px 8px 0 0;
+  }
+  .up6-homepage-heading::after {
+    display: none;
+  }
+  .up6-homepage-desc {
+    padding: 0.75rem 1rem;
+    font-size: 0.75rem;
+    border-radius: 0 0 8px 8px;
+  }
+  .up6-homepage-desc-body {
+    font-size: 0.75rem;
+  }
 }
 
 /* =============================================================
