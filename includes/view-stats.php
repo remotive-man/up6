@@ -47,8 +47,22 @@ function up6_increment_post_views() {
     if ( isset( $_COOKIE[ $cookie_key ] ) ) {
         return;
     }
-    $views = (int) get_post_meta( $post_id, '_up6_views', true );
-    update_post_meta( $post_id, '_up6_views', $views + 1 );
+    // Atomic increment — avoids the lost-update race when two requests
+    // read the same value and both write value+1.
+    global $wpdb;
+    $updated = $wpdb->query( $wpdb->prepare(
+        "UPDATE {$wpdb->postmeta}
+            SET meta_value = CAST( meta_value AS UNSIGNED ) + 1
+          WHERE post_id = %d AND meta_key = '_up6_views'",
+        $post_id
+    ) );
+    if ( ! $updated ) {
+        // No row yet — first ever view. add_post_meta with $unique=true is
+        // safe if two first-view requests race: one wins, the other no-ops
+        // and will be counted on the next atomic UPDATE.
+        add_post_meta( $post_id, '_up6_views', 1, true );
+    }
+    wp_cache_delete( $post_id, 'post_meta' );
     setcookie( $cookie_key, '1', time() + DAY_IN_SECONDS, COOKIEPATH, COOKIE_DOMAIN, is_ssl(), true );
 }
 add_action( 'wp', 'up6_increment_post_views' );
@@ -228,7 +242,7 @@ function up6_render_view_stats_page() {
                 <?php echo esc_html( get_the_title( $post->ID ) ); ?>
               </a>
               <div style="margin-top:2px;">
-                <a href="<?php echo esc_url( get_permalink( $post->ID ) ); ?>" target="_blank" style="font-size:0.75rem;color:#999;">
+                <a href="<?php echo esc_url( get_permalink( $post->ID ) ); ?>" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem;color:#999;">
                   <?php esc_html_e( 'View post ↗', 'up6' ); ?>
                 </a>
               </div>

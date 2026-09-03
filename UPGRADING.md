@@ -8,27 +8,22 @@ This document captures planned improvements, open architectural decisions, and t
 
 ### Near-term (next minor version)
 
-**template-parts/card.php — article card partial**
-The article card markup (thumbnail, category kicker, title, excerpt, meta) is currently duplicated in four files: `archive.php`, `search.php`, `single.php` (Related News grid), and `index.php`. Consolidating into a single `template-parts/card.php` partial via `get_template_part()` is the highest-leverage refactor in the codebase. Every card redesign currently requires four coordinated edits; the partial reduces that to one. This is the first item on the near-term list because card markup has changed at least six times across the theme's lifespan.
+**WebMCP: declarative comment form (no autosubmit)**
+`comment_form()` could carry `toolname="post-comment"` *without* `toolautosubmit`, so an agent can draft a comment for the reader to review and submit manually — the spec's intended pattern for user-authored content. Needs a `comment_form_defaults` filter to inject the attributes and a `:tool-form-active` style so the reader sees the agent-filled state. Deferred until the declarative response-delivery mechanism settles upstream.
 
-**template-advertise.php**
-The footer secondary navigation includes a hardcoded Advertise link pointing to `/advertise`, but no corresponding page template exists. A lightweight media kit / advertising rates template is the natural completion of the secondary nav set established by the eight existing templates.
+**WebMCP: Origin Trial token**
+Register `up6.org` for the Chrome/Edge WebMCP Origin Trial and emit the token via `<meta http-equiv="origin-trial">` in `wp_head`. Until then the imperative tools are only reachable from Brave Leo and ChatGPT Desktop.
 
-**Homepage fragment caching**
-The homepage runs 4+ WP_Query calls per load (hero, N category grids, recent, editor picks, most viewed) with no transient caching. Acceptable at current traffic but will scale poorly under load. Wrapping category grid output in transients (keyed by category ID, invalidated on `save_post`) would reduce database queries significantly.
+**Font preload hints**
+The two most-used font files (`dm-sans-700.woff2`, `source-serif-4-400.woff2`) should get `<link rel="preload" as="font" type="font/woff2" crossorigin>` in `wp_head`. Fonts are already self-hosted with `font-display: swap`; preloading the primary weights would move first text render forward by roughly 100ms.
 
----
+**Dark-mode CSS via custom-property swaps**
+`style.css` carries ~135 `html.up6-dark …` selector overrides. Refactoring the palette so dark mode only re-assigns `--up6-*` tokens on `html.up6-dark` (and components read tokens rather than literals) would remove most of those overrides and cut roughly 15–20KB from the stylesheet.
+
+**Drop jQuery entirely**
+`up6-grid.js` is the last jQuery consumer (Load More via `$.get()`). Rewriting it with `fetch()` + `DOMParser` removes jQuery from archive/search pages; single posts already load none.
 
 ### Medium-term
-
-**Split functions.php by responsibility**
-At 2,167 lines, `functions.php` has outgrown its role as a single file. The pattern established by `includes/hidden-tags.php`, `includes/theme-options.php`, and `includes/theme-security-scanner.php` should be extended:
-
-- `includes/schema.php` — all JSON-LD and SEO output (`up6_head_meta`, `up6_contact_schema_json_ld`, canonical, robots, prev/next)
-- `includes/view-stats.php` — view counter, `up6_get_most_viewed_posts`, the View Stats admin page
-- `includes/admin.php` — site editor redirect, page template meta box, subtitle meta box, pin-to-homepage meta box
-
-`functions.php` would become an orchestrator of `require_once` calls and the core helpers that don't belong anywhere else. No behaviour change — purely an organisation improvement that makes the file scannable.
 
 **CSP nonce on dark mode script**
 The flash-prevention `<script>` in `header.php` (applies `up6-dark` class before first paint) has no `nonce` attribute. This is benign today — there is no Content Security Policy deployed. When a CSP is introduced, this script would be blocked and dark mode would flash on every load. The fix is to generate a nonce via WordPress and pass it to the script at the same time as the CSP header is set up.
@@ -66,7 +61,10 @@ The two cache helpers (`up6_hidden_tag_ids()`, `up6_hidden_tag_slugs()`) use `st
 The `noindex` robots filter uses `add_filter('wp_robots', ...)` which was introduced in WordPress 5.7. The theme requires WordPress 6.4, so this is always available. The filter is wrapped in a Yoast/RankMath detection guard — if either plugin is active, the theme's noindex logic stands down entirely to avoid conflict.
 
 **jQuery dependency**
-`up6-grid.js` (Load More + Masonry) depends on jQuery and is only enqueued on archive, search, and single pages. `navigation.js` (drawer, dropdowns, dark mode, scroll progress, copy link, voting) is vanilla JS with no dependencies and loads on all pages. The jQuery dependency is a candidate for elimination in a future refactor — Load More is the primary blocker, as it uses `$.get()` for fetching pagination pages.
+`up6-grid.js` (Load More only — Masonry was removed in 2.8.14) depends on jQuery and is enqueued on archive and search pages only. Single posts load no jQuery. `navigation.js` (drawer, dropdowns, dark mode, scroll progress, copy link, voting) is vanilla JS with no dependencies and loads on all pages. See Near-term for the plan to remove jQuery entirely.
+
+**Page-template filenames are a stored contract**
+The nine `template-*.php` files must stay at the theme root under their current names. WordPress persists the filename in `_wp_page_template` post meta for every page that uses one; moving them to a sub-directory or renaming them would silently break those assignments until a migration rewrote the meta. `up6_page_templates()` in `includes/admin.php` is the single registry — add new templates there, never in three places.
 
 ---
 
@@ -76,6 +74,15 @@ Items from previous roadmap versions that have been implemented:
 
 | Item | Version | Notes |
 |---|---|---|
+| WebMCP agent tools | v2.8.16 | Declarative search form + `get-article` / `list-latest` / `list-categories`; read-only; Theme Option toggle; `up6_option_*` filters |
+| functions.php split by responsibility | v2.8.15 | 1,394 → ~240 lines. New: `helpers.php`, `customizer.php`, `category-colours.php`, `content.php`, `festive-icon.php`, `voting.php`; `admin.php` absorbs avatar field + crop backfill |
+| Page-template registry deduped | v2.8.15 | Three hardcoded lists → one `up6_page_templates()` |
+| Masonry + imagesLoaded removed | v2.8.14 | Related grid is pure CSS grid; ~30KB dropped; single posts load no jQuery |
+| View counter atomic increment | v2.8.14 | `UPDATE … +1` replaces read-modify-write |
+| `prefers-reduced-motion` | v2.8.14 | WCAG 2.1 SC 2.3.3 |
+| Homepage fragment caching | v2.8 | `up6_homepage_cats` transient, 5-min TTL, invalidated on post/category/options changes |
+| template-parts/card.php | v2.8 | Single card partial replaces four duplicated markups |
+| template-advertise.php | v2.8 | Completes the secondary-nav template set |
 | Homepage intro CSS redesign | v2.8.3 | Editorial masthead strip: red H1 badge + CSS chevron + dark navy description band. Replaces plain flex layout with bottom border |
 | Homepage H1 brand anchoring | v2.8.3 | H1 always leads with sr-only `{site_name} — {tagline}` prefix; custom heading field is the visible editorial label that enriches, not replaces, the brand identity |
 | Site tagline in body | v2.8.3 | `get_bloginfo('description')` rendered as visible `<p class="up6-homepage-tagline">` inside description band — crawlable in-body text, not just `<head>` meta |
@@ -92,6 +99,23 @@ Items from previous roadmap versions that have been implemented:
 | Hardcoded URLs | v2.7.15 | Dynamic `get_category_by_slug()` in template-about.php |
 
 ---
+
+## Pre-release verification (mandatory since 2.8.17)
+
+Render the theme in a throwaway WordPress before packaging. The 2.8.14 fatal (`mb_strtoupper` on a host without mbstring) shipped because the code was never executed.
+
+1. WordPress core + [`sqlite-database-integration`](https://github.com/WordPress/sqlite-database-integration) drop-in (`db.copy` → `wp-content/db.php`).
+2. `wp-config.php` with `WP_DEBUG`, `WP_DEBUG_LOG`, `WP_DEBUG_DISPLAY` all `true`.
+3. `php -S 127.0.0.1:8088 -t . router.php` where `router.php` sets `$_SERVER['HTTPS']='on'` and routes non-files to `index.php`.
+4. Activate the theme, create a few posts across categories, set a `/%postname%/` permalink structure.
+5. `curl` the homepage, a category, a single post, search, a 404, `/feed/`, and the admin screens the release touched. Assert `debug.log` is empty and no page contains `critical error`, `Fatal error`, `Warning:`, or `Notice:`.
+6. If the release touches a save handler, post to it with a same-session nonce and assert the theme_mod changed.
+
+Production **does** have `php-mbstring` (verified from the Sep 2026 error log); keep the sandbox without it anyway so any `mb_*` call core does not polyfill is caught.
+
+**Set `WPLANG` in the sandbox `wp-config.php`** (`define('WPLANG','ms_MY');`) and make sure no empty `WPLANG` option row exists — `sanitize_option('WPLANG')` rejects locales without a core language pack, and an empty row overrides the constant. Without this the site renders in English and the Malay translation file is never exercised. This is exactly how the 2.8.15 `.l10n.php` fatal slipped through.
+
+The sandbox also needs at least one **subcategory** and a post with `_up6_views` meta, or the sidebar's Most Viewed panel — and its `_n()` call — never renders.
 
 ## Upgrade procedure
 
@@ -111,6 +135,10 @@ All UP6 versions share the same settings storage format (WordPress theme mods). 
 
 | Version | Change |
 |---|---|
+| 2.8.18 | Sandbox must run in ms_MY with a subcategory and view data; mbstring note corrected |
+| 2.8.17 | Added mandatory pre-release sandbox verification procedure |
+| 2.8.16 | Added WebMCP to Recently Completed; added declarative comment form and Origin Trial token to Near-term |
+| 2.8.15 | Cleared shipped roadmap items (card partial, advertise template, fragment cache, functions.php split); added font-preload, dark-mode token refactor, and jQuery removal to Near-term; added page-template-filename contract note; updated jQuery note |
 | 2.8.3 | Added homepage intro CSS redesign and microdata to Recently Completed; updated document version |
 | 2.7.32 | Added Recently Completed table; updated functions.php line count (2,167); marked view counter dedup as done; added homepage fragment caching to near-term; updated jQuery dependency note |
 | 2.7.0 | Repurposed from breaking-changes log to enhancement roadmap and planning document |

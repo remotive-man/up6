@@ -1,18 +1,19 @@
 /**
- * UP6 Grid — Load More pagination + Masonry layout
+ * UP6 Grid — Load More pagination
  *
- * Loaded on archive, search, and single post pages only.
- * Dependencies: jQuery, imagesLoaded, Masonry.
+ * Loaded on archive and search pages only.
+ * Dependencies: jQuery.
  *
- * Contains:
- *   1. Load More (archive/search) — appends next-page cards via $.get(),
- *      fade-in animation, button states: Load More → Loading… → All caught up!
- *      Localised strings passed via wp_localize_script as `up6Grid.i18n`.
- *   2. Masonry (single post Related News grid) — repositions cards after
- *      all images load via imagesLoaded; CSS grid fallback for no-JS.
+ * Appends next-page cards via $.get(), fade-in animation,
+ * button states: Load More → Loading… → All caught up!
+ * Localised strings passed via wp_localize_script as `up6Grid.i18n`.
+ *
+ * Masonry/imagesLoaded were removed in 2.8.14 — the Related News
+ * grid on single posts is pure CSS grid (repeat(3, 1fr)).
  *
  * @package UP6
  * @since   2.5.0
+ * @updated 2.8.14 — dropped Masonry dependency
  */
 ( function ( $ ) {
     'use strict';
@@ -64,8 +65,5 @@
             } );
         }
     }
-
-    /* ── Related News: CSS Grid (no masonry) ─────────────── */
-    /* Equal-height rows handled by grid-template-columns: repeat(3, 1fr) in CSS */
 
 } )( jQuery );

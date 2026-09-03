@@ -12,13 +12,13 @@
 get_header();
 ?>
 
-<div class="site-content-inner error-404-content">
+<main id="main" class="site-main site-content-inner error-404-content" role="main">
   <h1 class="error-404-code">404</h1>
   <h2><?php esc_html_e( 'Page Not Found', 'up6' ); ?></h2>
   <p><?php esc_html_e( 'The article or page you were looking for could not be found.', 'up6' ); ?></p>
   <a class="error-404-btn" href="<?php echo esc_url( home_url() ); ?>">
     <?php esc_html_e( '← Back to Home', 'up6' ); ?>
   </a>
-</div>
+</main>
 
 <?php get_footer(); ?>

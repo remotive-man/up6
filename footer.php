@@ -189,7 +189,7 @@
         <p class="footer-copyright">
           <?php
           /* translators: %s: four-digit year */
-          $copyright_default = sprintf( __( '© %s UP6. All rights reserved.', 'up6' ), date( 'Y' ) );
+          $copyright_default = sprintf( __( '© %s UP6. All rights reserved.', 'up6' ), wp_date( 'Y' ) );
           $copyright = get_theme_mod( 'ss_copyright' ) ?: $copyright_default;
           echo up6_brand_inline( wp_kses_post( $copyright ) );
           ?>

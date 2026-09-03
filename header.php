@@ -37,7 +37,7 @@
 <body <?php body_class(); ?> data-print-footer="<?php echo esc_attr( sprintf( __( 'Printed from %s', 'up6' ), get_bloginfo( 'name' ) . ' · ' . home_url() ) ); ?>">
 <?php wp_body_open(); ?>
 
-<a class="skip-link screen-reader-text" href="#content"><?php esc_html_e( 'Skip to content', 'up6' ); ?></a>
+<a class="skip-link screen-reader-text" href="#main"><?php esc_html_e( 'Skip to content', 'up6' ); ?></a>
 
 <div id="page" class="site">
 
@@ -75,9 +75,9 @@
 
         <!-- Search -->
         <div class="header-search">
-          <form role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>">
+          <form role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>"<?php up6_webmcp_search_form_attrs(); ?>>
             <input type="search" class="search-field" placeholder="<?php esc_attr_e( 'Search news&hellip;', 'up6' ); ?>"
-                   value="<?php echo esc_attr( get_search_query() ); ?>" name="s" />
+                   value="<?php echo esc_attr( get_search_query() ); ?>" name="s"<?php up6_webmcp_search_input_attrs(); ?> />
             <button type="submit" class="search-submit" aria-label="<?php esc_attr_e( 'Search', 'up6' ); ?>">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
                    stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

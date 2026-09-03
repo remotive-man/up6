@@ -83,9 +83,10 @@ get_header();
         'posts_per_page'      => 1,
         'post__in'            => get_option( 'sticky_posts' ),
         'ignore_sticky_posts' => 1,
+        'no_found_rows'       => true,
       ] );
       if ( ! $hero_query->have_posts() ) {
-        $hero_query = new WP_Query( [ 'posts_per_page' => 1 ] );
+        $hero_query = new WP_Query( [ 'posts_per_page' => 1, 'no_found_rows' => true ] );
       }
 
       if ( $hero_query->have_posts() ) :
@@ -167,6 +168,7 @@ get_header();
             'cat'            => $cat->term_id,
             'posts_per_page' => $posts_per_cat,
             'post__not_in'   => $exclude_ids,
+            'no_found_rows'  => true,
           ] );
 
         // Skip empty sections unless explicitly enabled
@@ -241,6 +243,7 @@ get_header();
         $recent_query = new WP_Query( [
           'posts_per_page' => $recent_count,
           'post__not_in'   => $exclude_ids,
+          'no_found_rows'  => true,
         ] );
         if ( $recent_query->have_posts() ) :
       ?>
@@ -265,7 +268,7 @@ get_header();
                 <?php
                 $r_cats = get_the_category();
                 if ( $r_cats ) {
-                  echo '<span class="card-category">' . esc_html( strtoupper( $r_cats[0]->name ) ) . '</span>';
+                  echo '<span class="card-category">' . esc_html( $r_cats[0]->name ) . '</span>';
                 }
                 ?>
               </div>

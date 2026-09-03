@@ -15,13 +15,18 @@ defined( 'ABSPATH' ) || exit;
    DEFAULTS
    ============================================================= */
 function up6_option_defaults() {
-    return [
+    /**
+     * Filter the option defaults. Includes may register their own keys here
+     * instead of editing this file.
+     * @since 2.8.16
+     */
+    return apply_filters( 'up6_option_defaults', [
         // Footer
         'ss_footer_description' => 'Providing independent, high-quality journalism for the modern digital landscape.',
         'ss_contact_address'    => '123 Newsroom Plaza, Media District, Kuala Lumpur, 50000',
         'ss_contact_phone'      => '+60 3 1234 5678',
         'ss_contact_email'      => 'contact@up6.org',
-        'ss_copyright'          => '© ' . date( 'Y' ) . ' UP6. All rights reserved.',
+        'ss_copyright'          => '',   // empty → footer.php renders a live-year fallback
         'ss_legal_notice'       => '',
 
         // Social
@@ -65,7 +70,7 @@ function up6_option_defaults() {
         'up6_cf7_form_id'              => 0,
         'up6_maps_api_key'             => '',
         'up6_maps_place_id'            => '',
-    ];
+    ] );
 }
 
 /* =============================================================
@@ -145,7 +150,7 @@ function up6_save_options() {
     }
 
     $defaults   = up6_option_defaults();
-    $sanitizers = [
+    $sanitizers = apply_filters( 'up6_option_sanitizers', [
         'ss_footer_description'        => 'wp_kses_post',
         'ss_contact_address'           => 'sanitize_textarea_field',
         'ss_contact_phone'             => 'sanitize_text_field',
@@ -182,7 +187,19 @@ function up6_save_options() {
         'up6_cf7_form_id'              => 'absint',
         'up6_maps_api_key'             => 'sanitize_text_field',
         'up6_maps_place_id'            => 'sanitize_text_field',
-    ];
+    ] );
+
+    /**
+     * Keys that are checkboxes (absent from $_POST = 0). Filterable so
+     * includes can add their own.
+     * @since 2.8.16
+     */
+    $checkboxes = apply_filters( 'up6_option_checkboxes', [
+        'up6_homepage_show_empty_cats',
+        'up6_copy_protect',
+        'up6_noindex_search_policy',
+        'up6_vote_enabled',
+    ] );
 
     // Clamp ranges: [ min, max ] — declared before loop, not inside it
     $clamps = [
@@ -201,7 +218,7 @@ function up6_save_options() {
         $value = isset( $_POST[ $key ] ) ? $_POST[ $key ] : $defaults[ $key ];
 
         // Checkbox: present = 1, absent = 0
-        if ( 'up6_homepage_show_empty_cats' === $key || 'up6_copy_protect' === $key || 'up6_noindex_search_policy' === $key || 'up6_vote_enabled' === $key ) {
+        if ( in_array( $key, $checkboxes, true ) ) {
             $value = isset( $_POST[ $key ] ) ? 1 : 0;
         }
 
@@ -213,6 +230,13 @@ function up6_save_options() {
 
         set_theme_mod( $key, $value );
     }
+
+    /**
+     * Fires after all Theme Options have been saved.
+     * Used by the homepage fragment cache to invalidate.
+     * @since 2.8.14
+     */
+    do_action( 'up6_theme_options_saved' );
 
     // Redirect with active tab preserved
     $tab = isset( $_POST['up6_active_tab'] ) ? sanitize_key( $_POST['up6_active_tab'] ) : 'footer';
@@ -326,8 +350,8 @@ function up6_render_options_page() {
 
                     <div class="up6-field">
                         <label for="ss_copyright"><?php esc_html_e( 'Copyright Line', 'up6' ); ?></label>
-                        <textarea id="ss_copyright" name="ss_copyright" rows="2"><?php echo wp_kses_post( up6_opt( 'ss_copyright' ) ); ?></textarea>
-                        <p class="up6-field-hint"><?php esc_html_e( 'Shown in the footer bar. Supports HTML — you may use <a href="...">, <strong>, <em>, and <br>. e.g. © 2026 UP6 Suara Semasa. Hak cipta terpelihara.', 'up6' ); ?></p>
+                        <textarea id="ss_copyright" name="ss_copyright" rows="2" placeholder="<?php echo esc_attr( sprintf( __( '© %s UP6. All rights reserved.', 'up6' ), wp_date( 'Y' ) ) ); ?>"><?php echo wp_kses_post( up6_opt( 'ss_copyright' ) ); ?></textarea>
+                        <p class="up6-field-hint"><?php esc_html_e( 'Shown in the footer bar. Leave empty to use the default with the current year filled in automatically. Supports HTML — you may use <a href="...">, <strong>, <em>, and <br>.', 'up6' ); ?></p>
                     </div>
 
                     <div class="up6-field">
@@ -522,6 +546,16 @@ function up6_render_options_page() {
                                 <?php esc_html_e( 'Enable content copy protection', 'up6' ); ?>
                             </label>
                             <p class="up6-field-hint"><?php esc_html_e( 'Disables right-click, text selection, and copy shortcuts for non-admin visitors. Does not affect logged-in editors or administrators. Note: this is a deterrent only — it cannot prevent determined copying.', 'up6' ); ?></p>
+                        </div>
+                    </div>
+
+                    <div class="up6-field-row">
+                        <div class="up6-field">
+                            <label class="up6-checkbox-label">
+                                <input type="checkbox" name="up6_webmcp_enabled" value="1" <?php checked( up6_opt( 'up6_webmcp_enabled' ), 1 ); ?> />
+                                <?php esc_html_e( 'Expose WebMCP tools to in-browser AI agents', 'up6' ); ?>
+                            </label>
+                            <p class="up6-field-hint"><?php esc_html_e( 'Registers read-only tools (search, get article, list latest, list categories) that browser-integrated AI agents can call directly instead of scraping the page. No tool can vote, comment, or publish. Requires HTTPS. Browser support is currently Chrome/Edge Origin Trial, Brave Leo, and ChatGPT Desktop — on other browsers this setting has no effect.', 'up6' ); ?></p>
                         </div>
                     </div>
 

@@ -36,7 +36,7 @@
       if ( $card_cats ) {
         $cat_colour = up6_category_colour( $card_cats[0] );
         echo '<a class="card-category" href="' . esc_url( get_category_link( $card_cats[0]->term_id ) ) . '" style="color:' . esc_attr( $cat_colour ) . '">'
-           . esc_html( strtoupper( $card_cats[0]->name ) ) . '</a>';
+           . esc_html( $card_cats[0]->name ) . '</a>';
       }
       ?>
     </div>

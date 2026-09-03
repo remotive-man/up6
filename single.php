@@ -55,7 +55,7 @@ get_header();
           <div class="entry-badges">
             <?php if ( $cats ) : ?>
               <?php foreach ( $cats as $cat ) : ?>
-              <a class="entry-category-badge" href="<?php echo esc_url( get_category_link( $cat->term_id ) ); ?>" style="background:<?php echo esc_attr( up6_category_colour( $cat ) ); ?>">
+              <a class="entry-category-badge" href="<?php echo esc_url( get_category_link( $cat->term_id ) ); ?>" style="--cat-colour:<?php echo esc_attr( up6_category_colour( $cat ) ); ?>">
                 <?php echo esc_html( $cat->name ); ?>
               </a>
               <?php endforeach; ?>
@@ -75,11 +75,6 @@ get_header();
           if ( $subtitle ) :
           ?>
             <p class="entry-subtitle"><?php echo esc_html( $subtitle ); ?></p>
-          <?php endif; ?>
-
-          <!-- Excerpt / standfirst (stored as post excerpt) -->
-          <?php if ( has_excerpt() ) : ?>
-            <p class="entry-excerpt"><?php echo esc_html( get_the_excerpt() ); ?></p>
           <?php endif; ?>
 
           <!-- Byline: author + metadata in one row -->
@@ -289,6 +284,7 @@ get_header();
                   'orderby'             => 'date',
                   'order'               => 'DESC',
                   'ignore_sticky_posts' => true,
+                  'no_found_rows'       => true,
               ] );
               if ( $related->have_posts() ) :
       ?>

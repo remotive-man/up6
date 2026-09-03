@@ -232,12 +232,12 @@ function up6_head_meta() {
         ];
     }
 
-    // Speakable — marks headline, excerpt, and summary for Google Assistant TTS
+    // Speakable — marks headline, subtitle, and summary for Google Assistant TTS
     $schema['speakable'] = [
         '@type'       => 'SpeakableSpecification',
         'cssSelector' => [
             '.entry-title',
-            '.entry-excerpt',
+            '.entry-subtitle',
             '.up6-ringkasan',
         ],
     ];

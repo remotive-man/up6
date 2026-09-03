@@ -4,6 +4,251 @@ All notable changes to UP6 are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 Versions: Major (breaking/structural), Minor (new features), Patch (fixes/translations).
 
+## [2.8.21] — 2026-09-03
+
+### Changed — comments section redesigned as a contained card
+
+With the article now full-width (2.8.20), the comment form was a stack of 1,400px-wide inputs. A form is a bounded component, not reading content, so it gets bounds.
+
+**`style.css`** — COMMENTS block rewritten:
+- `.comments-area` is a white card, `max-width: 64rem`, centred, `0.75rem` radius, the same `0 1px 6px var(--up6-shadow)` as article cards and sidebar panels. Dark-mode variant.
+- `.comment-form` is a 3-column grid. Comment textarea, notes, logged-in line, cookie consent and submit span all columns; **Nama / Emel / Laman sesawang share one row.** Collapses to one column at ≤720px.
+- `.comment-reply-title` now carries the same red-bar treatment as `.comments-title` — the two headings were styled differently before.
+- Inputs: `--up6-bg` background at rest, white on focus with a soft `3px` deep-blue focus ring; labels uppercase + letter-spaced to match the site's meta typography; textarea `min-height: 9rem`, vertical resize only.
+- Comment list: threaded replies get a left rule; comment body text capped at `48rem` so long comments stay readable inside the wide card.
+- `.comment-notes`, `.logged-in-as`, `.no-comments`, cookie-consent row all styled; previously they fell through to defaults.
+
+**`includes/content.php`** — `comment_form_field_comment` filter changes the core textarea from `rows="8"` to `rows="6"`. Touches only that attribute so core keeps ownership of the markup and the translated "Ulasan" label.
+
+---
+
+## [2.8.20] — 2026-09-03
+
+### Changed — single post is full width, as requested in 2.8.13
+
+The 2.8.13 annotation asked for full width. I read it as "header only", then in 2.8.19 narrowed everything into a 54rem column. Both wrong. This release does what was asked: **no inner column on single posts.**
+
+**`style.css`** — one rule sets `max-width: none; margin-left: 0; margin-right: 0` on `.single-content-inner .breadcrumb`, `.single-article`, `.entry-header`, `.entry-thumbnail`, `.entry-content`, `.entry-vote`, `.entry-tags`, `.related-news`, and `.comments-area`. `.article-toc` likewise. No `54rem` remains anywhere in the stylesheet. Section comment updated.
+
+---
+
+## [2.8.19] — 2026-09-03
+
+### Fixed — single post alignment (properly this time)
+
+2.8.13 removed the header's `64rem` cap so it would align with the breadcrumb. That worked, but the header then started ~137px to the left of the featured image and body, which sit in the `54rem` reading column. Two left edges on one page.
+
+**`style.css`** — one rule now governs `.single-content-inner .breadcrumb`, `.single-article`, and `.single-article .entry-header`: `max-width: 54rem; margin-left: auto; margin-right: auto`. Combined with the existing `54rem` rules for `.entry-thumbnail`, `.entry-content`, `.entry-vote`, `.entry-tags`, `.related-news`, and `.comments-area`, every element on a single post shares the same column and the same left edge. Verified in the served minified CSS that no later rule re-widens any of them.
+
+The `.single-article` / `.entry-header` `max-width: none` rules from 2.8.13 are gone.
+
+---
+
+## [2.8.18] — 2026-09-03
+
+### Fixed — the actual production fatal (introduced 2.8.15, not 2.8.14)
+
+Production's `php_error.log` shows a different fatal from the one 2.8.17 fixed:
+
+```
+TypeError: explode(): Argument #2 ($string) must be of type string, array given
+  wp-includes/l10n/class-wp-translation-controller.php:407
+  ← _n( '%s Article', '%s Articles', 26, 'up6' )          archive.php:75
+  ← _n( 'Most Read Last %d Day', … )                      sidebar.php:84
+```
+
+**Cause:** the `languages/ms_MY.l10n.php` I regenerated in 2.8.15 stored plural forms as PHP arrays (`'%s Article' => ['%s Artikel']`). WordPress 6.5+ prefers `.l10n.php` over `.mo`, and `WP_Translation_Controller::locate_translation()` calls `explode("\0", $entry)` on every hit — a string is expected, plural forms joined by NUL. A PHP array is a `TypeError`, so every `_n()` on the site fatalled. The 2.8.12 file stored them correctly as strings; I had checked my format against my own already-broken output.
+
+The `mb_strtoupper` removal in 2.8.17 was still correct and stays (production has mbstring; hosts without it would have hit that fatal instead). But it was not what broke up6.org.
+
+**Why the sandbox missed it:** `WPLANG` was never actually active there — `sanitize_option('WPLANG')` silently rejects locales without an installed core language pack, so every page rendered in English and the Malay file was never loaded. Fixed by defining `WPLANG` in the sandbox `wp-config.php`. The failure was then reproduced at `archive.php(75)` — identical to the production trace — and at `sidebar.php:84` once the sandbox had a subcategory and view data (both preconditions for the Most Viewed panel to render).
+
+**Fix:**
+- `languages/ms_MY.l10n.php` regenerated with `WP_Translation_File::transform()` — WordPress's own exporter. All 606 messages are byte-identical to what `wp i18n make-php` produces from the `.mo`.
+- New **`bin/make-l10n-php.php`**: runs via `wp eval-file` or plain `php`, transforms every `languages/*.mo` using core's exporter. Replaces the hand-rolled generator. Not loaded by WordPress.
+- README i18n workflow: step 5 now uses this script; the reference to a non-existent "polib one-liner in CHANGELOG 2.8.15" is removed; a warning against hand-building the file is added.
+
+**Verified in ms_MY** (`WP_DEBUG` on, `debug.log` empty): homepage with Most Viewed panel rendering "Paling Dibaca 5 Hari Terkini", category archive rendering "1 Artikel", single post, search, 404, feed.
+
+### Production log triage — not theme issues, flagged for you
+- **`wp-admin/includes/schema.php` missing — 10,655 warnings since 01-Sep 16:46 UTC** (before any 2.8.13+ install). `wp-admin/includes/upgrade.php:20` requires it on what looks like every request. That is a WordPress **core** file — your install is damaged. The theme never loads `upgrade.php`, and the security scanner only calls `delete_theme()` (themes dir only), so it cannot have removed it. Reinstall core (Dashboard → Updates → Re-install), then `grep -rl "includes/upgrade.php" wp-content/plugins` to find which plugin loads it on the front end.
+- **`imageavif(): quality must be between -1 and 100` — 12 fatals, 02-Sep 07:11** — GD's AVIF encoder inside core's image editor during uploads. Theme sets no quality or output-format filter. Host GD build / core; check `wp_editor_set_quality` in plugins.
+- **REST `stdClass::$post_parent` / `$id` — 25 each in a 10-minute window, 02-Sep 03:13–03:23** — core posts controller during a save burst. Not theme.
+- **Rank Math `class-author.php:41`** — plugin. Note Rank Math is active, so the theme's own schema output already stands down via `function_exists('rankmath')`.
+- **`media.php:1381` width/height — 2×** — an attachment with incomplete metadata. Regenerate thumbnails.
+- **`Failed opening required theme-options.php` — 1×, 02-Sep 20:56:55** — a single request that landed mid-upload while the theme was being replaced. Transient.
+
+---
+
+## [2.8.17] — 2026-09-03
+
+### Fixed — fatal error introduced in 2.8.14
+
+**`mb_strtoupper()` is undefined on hosts without the `mbstring` PHP extension.** WordPress core polyfills `mb_substr()` and `mb_strlen()` in `compat.php` but not `mb_strtoupper()`, so the "fix" in 2.8.14 that swapped `strtoupper()` → `mb_strtoupper()` produced:
+
+```
+Uncaught Error: Call to undefined function mb_strtoupper()
+  in template-parts/card.php:39
+```
+
+on every page that renders an article card, and again at `index.php:271` and `sidebar.php:31`. Every other symptom reported — collapsed columns, empty mission-strip panel, missing footer, grey bordered frame — was WordPress's `wp_die` template (`body { max-width: 700px; border: 1px solid #ccd0d4; background: #f1f1f1 }`) being injected after the fatal.
+
+**Resolution:** the PHP uppercasing is removed entirely from all three call sites. `.card-category` and `.featured-panel-cat` already carry `text-transform: uppercase` in CSS, which is Unicode-correct and was the right layer for this all along. No `mb_*` function that core does not polyfill remains in the theme.
+
+**How it was found:** by standing up WordPress 6.9.3 + SQLite + this theme in a sandbox *without* mbstring and rendering every template. The theme was never executed before shipping 2.8.14–2.8.16; that process gap is the actual root cause.
+
+### Fixed — WebMCP config types (2.8.16)
+- `wp_localize_script()` stringifies every scalar, so `up6WebMCP` was emitted as `{"isSingle":"","postId":"0","maxPerPage":"20"}`. `maxPerPage` then landed in the `list-latest` JSON Schema as `maximum: "20"` — a string where the schema requires a number, which a strict agent may reject. Switched to `wp_add_inline_script()` + `wp_json_encode()`; now `{"isSingle":true,"postId":4,"maxPerPage":20}`.
+- `includes/helpers.php` header doc listed `up6_social_link()`; the function is `up6_social_url()`. Comment corrected.
+
+### Verified in a live WordPress 6.9.3 sandbox (no mbstring, WP_DEBUG on, debug.log empty throughout)
+- **Front end:** homepage, category archive, single post, search, 404, RSS feed — all HTTP 200/404 as expected, zero PHP errors, footer present.
+- **WebMCP:** `toolname="search-news"` + `toolparamdescription` render on the header form under HTTPS; `webmcp.min.js?ver=` enqueued; config carries correct types; single post reports `isSingle:true, postId:<id>`.
+- **Admin:** Theme Options (General + Homepage tabs), View Stats, page editor with template meta box, user profile with avatar field, posts list, Customizer — all render clean.
+- **Theme Options save handler:** checkboxes flip correctly in both directions through the new `up6_option_checkboxes` filter; the WebMCP option registered via `up6_option_defaults` / `up6_option_sanitizers` round-trips; `up6_theme_options_saved` flushes the `up6_homepage_cats` transient.
+- **View counter:** first-ever view takes the `add_post_meta` path (0→1); subsequent views take the atomic `UPDATE` path; 10 concurrent requests → exactly +10 (no lost updates); bot user-agents ignored; cookie dedup blocks re-count when the cookie is present.
+
+### Process
+- Every future release will be rendered in this sandbox before packaging. The harness (WP core + SQLite drop-in + `php -S` router that fakes HTTPS) takes under a minute to spin up and would have caught 2.8.14 immediately.
+
+---
+
+## [2.8.16] — 2026-09-03
+
+### Added — WebMCP agent-ready tools
+
+Implements the W3C WebMCP proposal (`webmachinelearning/webmcp`, CG-DRAFT) so browser-integrated AI agents can call UP6 as structured tools instead of scraping the page. Strictly progressive enhancement — feature-detected, never the sole path to anything, and a no-op on browsers without `document.modelContext`.
+
+**`includes/webmcp.php`** (new)
+- `up6_webmcp_enabled()` — reads the Theme Option and requires `is_ssl()` (the API is `SecureContext`-only).
+- Enqueues `js/webmcp.js` deferred on all front-end pages when enabled, localizing REST root, site name/URL/language, `is_singular('post')` + post ID, a category map (`id`/`name`/`slug`/`url`), and a 20-item cap.
+- `up6_webmcp_search_form_attrs()` / `up6_webmcp_search_input_attrs()` — echo the declarative attributes for the header search form.
+- Registers its option via the new `up6_option_defaults` / `up6_option_sanitizers` / `up6_option_checkboxes` filters — no edit to `theme-options.php` needed.
+
+**`js/webmcp.js`** (new, vanilla, no dependencies) — registers three read-only tools:
+- `get-article` (single posts) — headline, subtitle, Ringkasan summary, full body, author, published/modified/Hijri dates, categories, tags, canonical URL, word count. Reads the page's NewsArticle JSON-LD first, falls back to DOM.
+- `list-latest` (all pages) — recent posts via `wp-json/wp/v2/posts` with `_fields` + `_embed=author`, optional `category` filter resolved by slug or name against the localized map; returns an error object for unknown categories rather than silently returning everything.
+- `list-categories` (all pages) — names, slugs, archive URLs; no network.
+
+**`header.php`** — desktop search `<form>` gains `toolname="search-news"`, `tooldescription`, `toolautosubmit`; the `s` input gains `toolparamdescription`. GET search is idempotent so autosubmit is appropriate. Mobile drawer form left plain (one `toolname` per page).
+
+**Theme Options → General** — "Expose WebMCP tools to in-browser AI agents" checkbox, default on, with a hint that states what is exposed, that nothing can vote/comment/publish, the HTTPS requirement, and current browser support.
+
+**Security posture**
+- No mutating tools. Agents inherit the reader's session; UP6 does not let them act on it.
+- All three tools are honestly `readOnlyHint: true`.
+- `get-article` and `list-latest` set `untrustedContentHint: true` — article text quotes third parties and must not be read as instructions. `list-categories` returns theme-controlled strings only → `false`.
+- `exposedTo` never set → same-origin only.
+- Tool descriptions are English: they are agent-facing metadata, not reader UI.
+
+### Added — Theme Options extension points
+- **`up6_option_defaults`**, **`up6_option_sanitizers`**, **`up6_option_checkboxes`** filters in `includes/theme-options.php`. The three hardcoded arrays (defaults, per-key sanitisers, checkbox key list) are now filterable so includes can register their own options. `webmcp.php` is the first consumer.
+
+### i18n
+- Two new Theme Options strings translated (ms-MY). `.pot` regenerated; `.po` merged; `.mo` and `.l10n.php` recompiled — 606 translated, 0 fuzzy, 0 untranslated.
+
+### Docs
+- README: new "WebMCP — Agent-Ready Tools" feature section with tool table, security posture, browser-support and Origin-Trial caveats; new "Theme Filters" section (added to ToC); Includes and Scripts tables updated; General tab table gains the toggle.
+- `functions.php` header lists `webmcp.php`.
+
+### Caveats stated for the record
+- Chrome 149 / Edge 150 require an **Origin Trial token** until the API ships unflagged. Without it, `document.modelContext` is undefined and `webmcp.js` exits on line one. Brave Leo and ChatGPT Desktop work without a token.
+- The declarative form API is the least-settled part of the spec. Input-schema synthesis for `<select>`/`min`/`max`/`step` and the response-delivery mechanism are open upstream. UP6 uses it only for a single free-text `s` field, which is the one case that is stable.
+
+---
+
+## [2.8.15] — 2026-09-03
+
+### Changed — file architecture
+
+**`functions.php` is now a bootstrap (1,394 → 238 lines).** It loads includes in a documented order, registers theme support / image sizes / nav menus, enqueues assets, declares widget areas, and keeps two one-liners (`body_class`, `excerpt_length`). Nothing else. Every function and hook was moved verbatim — zero behaviour change (43 hooks before, 43 after; function inventory identical).
+
+**New includes** (each with a header doc and `ABSPATH` guard):
+
+| File | Moved from `functions.php` |
+|---|---|
+| `includes/helpers.php` | logo, reading time, Hijri conversion + publish-time meta hooks, editor picks, breadcrumb, author avatar, social link, inline brand stylisation |
+| `includes/customizer.php` | Customizer Site Identity registration |
+| `includes/category-colours.php` | category colour system + `--up6-cat-*` CSS var output |
+| `includes/content.php` | homepage fragment cache, `up6_faq` CPT, RSS `media:content`, search permalink rewrite, photo caption overlay, copy protection |
+| `includes/festive-icon.php` | occasion registry + header icon renderer |
+| `includes/voting.php` | article thumbs up / down |
+
+**`includes/admin.php`** absorbed the two remaining admin-only blocks — the user-profile avatar field and the ss-mobile crop backfill — and its header doc was rewritten.
+
+**Page-template registry deduped.** The same nine-entry file → label list existed three times in `admin.php` (the `theme_page_templates` filter, the selector meta box, and the save-handler allow-list). All three now read from one `up6_page_templates()` function. Adding a template is now one line instead of three.
+
+**Load order.** `theme-options.php` still loads first (it defines `up6_opt()`). A scan confirmed no include executes cross-file calls at load time — every cross-file reference is inside a hook or function body, so the remaining order is by concern, not by dependency.
+
+### Docs
+- `functions.php` header rewritten with the full include map.
+- README: Includes table now covers all 12 files; PHP Helper Functions section points to `helpers.php`; "Adding a New Page Template" reduced from three registration edits to one.
+- `UPGRADING.md`: the entire Near-term roadmap (card partial, advertise template, fragment cache) and the Medium-term "split functions.php" item had already shipped — cleared and replaced with font preload, dark-mode token refactor, and jQuery removal. Added the page-template-filename contract to Architecture notes. Recently Completed table updated through 2.8.15.
+
+### i18n — surfaced by the refactor
+- **`languages/up6.pot` regenerated** from the new file layout (`xgettext`, all WP keyword forms). The previous `.pot` was generated at 2.6.39 in March and was 60 strings behind the `.po`, which had been maintained by hand. Reference comments (`#: file:line`) now point at the correct includes.
+- **`ms_MY.po` merged** against the new `.pot`. Merging exposed **7 pre-existing gaps** the stale `.pot` had been hiding — 3 never-translated strings and 4 fuzzies:
+  - `template-about.php` company paragraph — the Malay was truncated to its first sentence and **dropped all eight `%1$s…%8$s` placeholders**, so the category links and Wikipedia previews never rendered on the Malay About page. Fully retranslated with every placeholder in position (`msgfmt --check` passes).
+  - `template-meaning-of-6.php` Section 233 paragraph — Malay was truncated to one sentence; `%s` (Akta Sakit Hati 1998) was dropped. Fully retranslated.
+  - `template-meaning-of-6.php` Domestik and Budaya lens paragraphs — English source had been rewritten since the last translation; retranslated to match.
+  - `template-editorial-policy.php` — two bullet strings ("present facts, events…", "The source's identity has been verified…") had never been translated.
+  - Photo-caption hint — source changed "image's" → "image"; Malay already correct, un-fuzzied.
+- Result: **604 translated, 0 fuzzy, 0 untranslated.** `.mo` recompiled, `ms_MY.l10n.php` regenerated.
+- Two of the retranslated paragraphs carry a *bukan … tetapi* contrast because the English source does ("not as a concession… but as a conviction"; "designed less to protect the public than to protect power"). Translated faithfully; flagged for editorial review against the site-wide phrasing convention.
+
+### Not changed, deliberately
+- The nine `template-*.php` files stay at the theme root under their current names. WordPress stores those filenames in `_wp_page_template` for every page using them; relocating would break live assignments without a migration.
+- `front-page.php` / `home.php` one-line shims stay — required to override the parent block theme's `.html` templates.
+
+---
+
+## [2.8.14] — 2026-09-03
+
+### Removed
+- **Masonry + imagesLoaded** (`js/jquery.masonry.min.js`, `js/jquery.imagesloaded.min.js`, ~30KB) — dead weight since the Related News grid moved to pure CSS grid. `up6-grid.js` now depends on jQuery only and is enqueued on archive/search only; **single posts no longer load jQuery at all**. Header comment in `up6-grid.js` updated; `.min.js` regenerated.
+
+### Fixed
+- **View counter race condition** (`includes/view-stats.php`) — replaced the PHP read-modify-write (`get_post_meta` → `+1` → `update_post_meta`) with an atomic `UPDATE postmeta SET meta_value = meta_value + 1`. Two concurrent requests could previously both read 100 and both write 101. First-ever view falls through to `add_post_meta( …, $unique = true )`, which is itself race-safe. `wp_cache_delete( $post_id, 'post_meta' )` added so the object cache does not serve a stale count.
+- **Hijri date for posts could shift by a day** (`functions.php` `up6_hijri_date()`) — the post-timestamp branch called `date()` on a *local-epoch* value from `get_post_time( 'U', false )`. `date()` re-applies the server's timezone, so on any server not set to UTC the Gregorian day (and therefore the Hijri day) could be off by one around midnight. Now uses `gmdate()`, which reads the local-epoch value with a fixed UTC clock regardless of server config. Nav-bar "today" branch was already correct.
+- **`strtoupper()` → `mb_strtoupper()`** on category names in `index.php`, `sidebar.php`, `template-parts/card.php`. `strtoupper` is byte-based and corrupts any non-ASCII character. All current categories are ASCII, so no visible change today — latent bug closed.
+- **Homepage fragment cache not invalidated** on category rename/colour/delete, post untrash, or Theme Options save. All of these change what the cached HTML shows. Added hooks: `untrashed_post`, `create_category`, `edited_category`, `delete_category`, and a new `up6_theme_options_saved` action fired at the end of the Theme Options save handler.
+- **Stale copyright default** (`includes/theme-options.php`) — the defaults array computed `'© ' . date('Y') . '…'` once and would write that literal year into the DB if an admin saved the form without editing the field. Default is now `''`; `footer.php` already renders a live-year fallback (switched from `date('Y')` to `wp_date('Y')` so the year rolls over on the site's midnight, not the server's). The field now shows the live default as a placeholder and the hint explains that empty = auto year.
+- **Skip link** (`header.php`) targeted `#content` (a wrapper `<div>`); now targets `#main`. Added `<main id="main" role="main">` landmarks to `404.php` and `template-advertise.php`, which were the only templates without one.
+- **`rel="noopener noreferrer"`** added to the `target="_blank"` link in the admin View Stats table.
+- **`languages/ms_MY.po` had 43 duplicate `msgid` entries** and would not compile with `msgfmt`. Deduplicated with `msguniq --use-first` (all duplicates carried identical translations — nothing lost). `.mo` recompiled (611 messages, 0 untranslated); `ms_MY.l10n.php` regenerated.
+
+### Added
+- **`prefers-reduced-motion: reduce`** block at the end of `style.css` (WCAG 2.1 SC 2.3.3). Collapses all `animation-duration` / `transition-duration` to 0.01ms, forces `scroll-behavior: auto`, and fully disables the logo bounce and festive-icon fade. Colour/opacity hover feedback is preserved.
+- **`no_found_rows => true`** on the five non-paginated queries in `index.php` (hero ×2, category grids, most recent) and `single.php` (related news). Drops the `SQL_CALC_FOUND_ROWS` count query from each — five fewer queries per homepage render.
+- **`up6_theme_options_saved`** action hook, fired after all theme mods are written in the Theme Options save handler.
+
+### Docs
+- README: Related News section rewritten (no Masonry), script table and conditional-loading notes updated, accessibility section notes skip-link target and reduced-motion support, Performance section gains Atomic Increment, Fragment Cache, and Query Hygiene subsections.
+- `readme.txt`: `Current version` corrected (was stale at 2.8.3 before 2.8.13).
+
+---
+
+## [2.8.13] — 2026-09-03
+
+### Changed — single post header cleanup
+
+**`single.php`**
+- Removed `<p class="entry-excerpt">` block. The post excerpt is already surfaced in the subtitle, Ringkasan box, meta description, OG tags, and schema — rendering it a third time under the subtitle was redundant.
+- Category badges now pass the category colour as a `--cat-colour` custom property instead of forcing it as a solid `background`. The badge CSS decides how to use the colour.
+
+**`style.css`**
+- `.entry-category-badge` — restyled. Category colour is now the text colour on a 9% tint background with a 22% tint border (via `color-mix()`), matching the restraint of the homepage card kickers. No more solid gold/purple/green blocks. Hover deepens the tint. `.is-breaking` keeps its solid red fill. Dark mode uses slightly stronger tints for contrast.
+- `.single-article` / `.single-article .entry-header` — removed the `64rem` max-width and auto-centring. The entry header (badges, title, subtitle, byline, share row) now spans the full `.single-content-inner` width, so its left edge aligns with the breadcrumb above it. Body content, featured image, tags, related news, and comments keep their `54rem` reading column.
+- Removed `.entry-excerpt` rule.
+
+**`css/print.css`** — removed `.entry-excerpt` rule.
+
+**`includes/schema.php`** — Speakable `cssSelector` now targets `.entry-subtitle` instead of the removed `.entry-excerpt`.
+
+**`readme.txt`** — `Current version` was stale at 2.8.3; corrected.
+
+---
+
 ## [2.8.12] — 2026-04-12
 
 ### Security

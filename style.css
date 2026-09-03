@@ -5,7 +5,7 @@ Description: A child theme of Twenty Twenty-Five for UP6 — a Malaysian editori
 Author: UP6
 Author URI: https://up6.org
 Template: twentytwentyfive
-Version: 2.8.12
+Version: 2.8.21
 Requires at least: 6.4
 Requires PHP: 8.2
 License: GNU General Public License v2 or later
@@ -1793,20 +1793,34 @@ html.up6-dark .most-viewed-date + .most-viewed-views::before { color: rgba(200,2
 
 .entry-badges { margin-bottom: 1rem; display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .entry-category-badge {
+  --cat-colour: var(--up6-red);
   display: inline-block;
   font-family: var(--up6-sans);
   font-size: 0.625rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: var(--up6-red);
-  background: rgba(192,57,43,.08);
+  color: var(--cat-colour);
+  background: color-mix(in srgb, var(--cat-colour) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--cat-colour) 22%, transparent);
   padding: 0.25rem 0.75rem;
   border-radius: 999px;
+  transition: background 0.15s, border-color 0.15s;
+}
+.entry-category-badge:hover {
+  background: color-mix(in srgb, var(--cat-colour) 16%, transparent);
+  border-color: color-mix(in srgb, var(--cat-colour) 40%, transparent);
+  color: var(--cat-colour);
 }
 .entry-category-badge.is-breaking {
+  --cat-colour: var(--up6-red);
   background: var(--up6-red);
+  border-color: var(--up6-red);
   color: #fff;
+}
+html.up6-dark .entry-category-badge {
+  background: color-mix(in srgb, var(--cat-colour) 14%, transparent);
+  border-color: color-mix(in srgb, var(--cat-colour) 30%, transparent);
 }
 
 .entry-title {
@@ -1830,17 +1844,7 @@ html.up6-dark .most-viewed-date + .most-viewed-views::before { color: rgba(200,2
 }
 html.up6-dark .entry-subtitle { color: #90b4c8; }
 
-.entry-excerpt {
-  font-family: var(--up6-serif);
-  font-size: 1.15rem;
-  color: #555;
-  line-height: 1.75;
-  border-left: 4px solid var(--up6-red);
-  padding-left: 1.25rem;
-  margin-bottom: 1.5rem;
-}
-
-/* About page tagline — same visual weight as entry-excerpt */
+/* About page tagline — red-rule standfirst */
 .about-tagline {
   font-family: var(--up6-serif);
   font-size: 1.15rem;
@@ -2166,8 +2170,8 @@ html.up6-dark .entry-thumbnail-caption {
    @since 2.8
    ============================================================= */
 .article-toc {
-  max-width: 54rem;
-  margin: 0 auto 1.5rem;
+  max-width: none;
+  margin: 0 0 1.5rem;
   border: 1px solid var(--up6-border);
   border-radius: 0.5rem;
   background: var(--up6-white);
@@ -2409,12 +2413,10 @@ html.up6-dark .vote-btn--down.is-voted { background: #a8302a; border-color: #a83
 /* Post navigation */
 /* =============================================================
    SINGLE POST — FULL-WIDTH LAYOUT
-   No sidebar. Stepped editorial hierarchy:
-     – Entry header (badges, title, excerpt, meta): wide (64rem)
-     – Featured image, body, tags, related, comments: 54rem
-   Creates a visual step-down from the commanding headline
-   into the focused reading column.
+   No sidebar, no inner column. Every element spans the full
+   .single-content-inner width. See the shared rule below.
    @since 2.6
+   @updated 2.8.20 — all width caps removed
    ============================================================= */
 
 /* Outer container — centred with site padding */
@@ -2424,41 +2426,24 @@ html.up6-dark .vote-btn--down.is-voted { background: #a8302a; border-color: #a83
   padding: 2.75rem var(--up6-pad) 2rem;
 }
 
-/* Article wrapper — wide enough for the header */
-.single-article {
-  max-width: 64rem;
-  margin: 0 auto;
-}
-
-/* Entry header — uses the full 64rem article width */
-.single-article .entry-header {
-  max-width: 64rem;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-/* Featured image, content, tags — narrower reading column */
+/* =============================================================
+   SINGLE POST — full content width
+   Every element on a single post spans the full .single-content-inner
+   width: breadcrumb, header, featured image, body, vote, tags,
+   related news, comments. No inner column, no caps.
+   ============================================================= */
+.single-content-inner .breadcrumb,
+.single-article,
+.single-article .entry-header,
 .single-article .entry-thumbnail,
 .single-article .entry-content,
 .single-article .entry-vote,
-.single-article .entry-tags {
-  max-width: 54rem;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-/* Related News — match reading column */
-.single-content-inner .related-news {
-  max-width: 54rem;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-/* Comments — match reading column */
+.single-article .entry-tags,
+.single-content-inner .related-news,
 .single-content-inner .comments-area {
-  max-width: 54rem;
-  margin-left: auto;
-  margin-right: auto;
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
 }
 
 /* =============================================================
@@ -2932,29 +2917,43 @@ html.up6-dark .search-empty-message { color: rgba(200,218,230,.65); }
 html.up6-dark .search-empty-home { color: #90b4c8; }
 
 /* =============================================================
-   COMMENTS
-   ============================================================= */
-/* =============================================================
-   COMMENTS
+   COMMENTS — contained card
+   The article is full-width; the comments section is a bounded
+   component. White card, 64rem cap, centred. Short fields sit in
+   one row so the form is compact instead of a column of full-width
+   inputs. Matches the card language used by article cards and the
+   sidebar panels.
+   @updated 2.8.21
    ============================================================= */
 .comments-area {
-  margin-top: 3rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--up6-border);
+  max-width: 64rem;
+  margin: 3rem auto 0;
+  padding: 2rem 2.25rem 2.25rem;
+  background: var(--up6-white);
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 6px var(--up6-shadow);
 }
-.comments-title {
+html.up6-dark .comments-area {
+  background: #1f3f57;
+  box-shadow: 0 1px 6px rgba(0,0,0,.35);
+}
+
+/* Section headings — shared red-bar treatment */
+.comments-title,
+.comment-reply-title {
   font-family: var(--up6-sans);
-  font-size: 1rem;
+  font-size: 0.85rem;
   font-weight: 900;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   color: var(--up6-deep);
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin: 0 0 1.5rem;
+  gap: 0.6rem;
+  margin: 0 0 1.25rem;
 }
-.comments-title::before {
+.comments-title::before,
+.comment-reply-title::before {
   content: '';
   display: inline-block;
   width: 3px;
@@ -2963,20 +2962,25 @@ html.up6-dark .search-empty-home { color: #90b4c8; }
   border-radius: 999px;
   flex-shrink: 0;
 }
+html.up6-dark .comments-title,
+html.up6-dark .comment-reply-title { color: #c8dae6; }
+
+/* Existing comments */
 .comment-list {
   list-style: none;
-  margin: 0;
+  margin: 0 0 0.5rem;
   padding: 0;
 }
 .comment-list .comment {
   padding: 1.25rem 0;
   border-bottom: 1px solid var(--up6-border);
 }
-.comment-list .comment:last-child { border-bottom: none; }
+.comment-list > .comment:last-child { border-bottom: none; }
 .comment-list .children {
   list-style: none;
   margin: 0;
-  padding-left: 2rem;
+  padding-left: 2.5rem;
+  border-left: 2px solid var(--up6-border);
 }
 .comment-meta {
   display: flex;
@@ -2985,8 +2989,8 @@ html.up6-dark .search-empty-home { color: #90b4c8; }
   margin-bottom: 0.5rem;
 }
 .comment-meta .avatar {
-  width: 2rem;
-  height: 2rem;
+  width: 2.25rem;
+  height: 2.25rem;
   border-radius: 50%;
 }
 .comment-author .fn {
@@ -2994,6 +2998,7 @@ html.up6-dark .search-empty-home { color: #90b4c8; }
   font-size: 0.8rem;
   font-weight: 700;
   color: var(--up6-deep);
+  font-style: normal;
 }
 .comment-metadata {
   font-family: var(--up6-sans);
@@ -3002,6 +3007,15 @@ html.up6-dark .search-empty-home { color: #90b4c8; }
 }
 .comment-metadata a { color: #aaa; }
 .comment-metadata a:hover { color: var(--up6-red); }
+.comment-content {
+  font-family: var(--up6-serif);
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: rgba(27,60,83,.82);
+  max-width: 48rem;
+}
+.comment-content p { margin: 0 0 0.75rem; }
+.comment-content p:last-child { margin-bottom: 0; }
 .comment-body .reply a {
   font-family: var(--up6-sans);
   font-size: 0.65rem;
@@ -3011,66 +3025,137 @@ html.up6-dark .search-empty-home { color: #90b4c8; }
   color: var(--up6-mid);
 }
 .comment-body .reply a:hover { color: var(--up6-red); }
-.comment-content {
-  font-family: var(--up6-serif);
-  font-size: 0.95rem;
-  line-height: 1.7;
-  color: rgba(27,60,83,.82);
-}
-.comment-content p { margin: 0 0 0.75rem; }
-.comment-content p:last-child { margin-bottom: 0; }
+html.up6-dark .comment-author .fn { color: #c8dae6; }
+html.up6-dark .comment-content   { color: rgba(200,218,230,.82); }
+html.up6-dark .comment-list .comment,
+html.up6-dark .comment-list .children { border-color: rgba(255,255,255,.08); }
 
-/* Comment form */
+/* Reply form */
 .comment-respond {
-  margin-top: 2rem;
-  padding-top: 1.5rem;
+  margin-top: 1.5rem;
+  padding-top: 1.75rem;
   border-top: 1px solid var(--up6-border);
 }
-.comment-reply-title {
+.comment-list + .comment-navigation + .comment-respond,
+.comment-list + .comment-respond { margin-top: 2rem; }
+.comments-area > .comment-respond:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+html.up6-dark .comment-respond { border-top-color: rgba(255,255,255,.08); }
+
+.comment-form {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem 1.25rem;
+  align-items: start;
+}
+.comment-form > p,
+.comment-form > .comment-form-comment,
+.comment-form > .comment-form-cookies-consent,
+.comment-form > .form-submit,
+.comment-form > .comment-notes,
+.comment-form > .logged-in-as {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.comment-form > .comment-form-author,
+.comment-form > .comment-form-email,
+.comment-form > .comment-form-url {
+  grid-column: auto;
+  margin: 0;
+}
+@media (max-width: 720px) {
+  .comment-form { grid-template-columns: 1fr; }
+  .comments-area { padding: 1.5rem 1.25rem; border-radius: 0.5rem; }
+}
+
+.comment-notes,
+.logged-in-as {
   font-family: var(--up6-sans);
-  font-size: 0.85rem;
-  font-weight: 900;
+  font-size: 0.75rem;
+  color: #888;
+  line-height: 1.5;
+}
+.comment-notes .required { color: var(--up6-red); }
+.logged-in-as a { color: var(--up6-deep); text-decoration: underline; text-underline-offset: 2px; }
+.logged-in-as a:hover { color: var(--up6-red); }
+
+.comment-form label {
+  font-family: var(--up6-sans);
+  font-size: 0.7rem;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--up6-deep);
-  margin: 0 0 1rem;
-}
-.comment-form label {
-  font-family: var(--up6-sans);
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--up6-deep);
   display: block;
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.4rem;
 }
+.comment-form label .required { color: var(--up6-red); margin-left: 0.15rem; }
+html.up6-dark .comment-form label { color: #c8dae6; }
+
 .comment-form input[type="text"],
 .comment-form input[type="email"],
 .comment-form input[type="url"],
 .comment-form textarea {
+  display: block;
   width: 100%;
-  padding: 0.625rem 0.875rem;
+  padding: 0.7rem 0.9rem;
   border: 1px solid var(--up6-border);
   border-radius: 0.5rem;
   font-family: var(--up6-serif);
-  font-size: 0.9rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
   color: var(--up6-deep);
-  background: var(--up6-white);
+  background: var(--up6-bg);
   outline: none;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+}
+.comment-form textarea {
+  min-height: 9rem;
+  resize: vertical;
 }
 .comment-form input:focus,
 .comment-form textarea:focus {
   border-color: var(--up6-deep);
+  background: var(--up6-white);
+  box-shadow: 0 0 0 3px rgba(27,60,83,.08);
 }
-.comment-form .comment-form-comment,
-.comment-form .comment-form-author,
-.comment-form .comment-form-email,
-.comment-form .comment-form-url {
-  margin-bottom: 1rem;
+html.up6-dark .comment-form input[type="text"],
+html.up6-dark .comment-form input[type="email"],
+html.up6-dark .comment-form input[type="url"],
+html.up6-dark .comment-form textarea {
+  background: #162f42;
+  border-color: rgba(255,255,255,.1);
+  color: #e6eef4;
 }
+html.up6-dark .comment-form input:focus,
+html.up6-dark .comment-form textarea:focus {
+  background: #10263a;
+  border-color: #7fa6c2;
+  box-shadow: 0 0 0 3px rgba(127,166,194,.15);
+}
+
+.comment-form-cookies-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+.comment-form-cookies-consent input { margin-top: 0.2rem; }
+.comment-form-cookies-consent label {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+  font-size: 0.75rem;
+  color: #888;
+  margin: 0;
+}
+
+.comment-form .form-submit { margin-top: 0.25rem; }
 .comment-form .form-submit .submit {
   display: inline-block;
-  padding: 0.625rem 1.75rem;
+  padding: 0.7rem 1.9rem;
   background: var(--up6-red);
   color: var(--up6-white);
   font-family: var(--up6-sans);
@@ -3081,11 +3166,17 @@ html.up6-dark .search-empty-home { color: #90b4c8; }
   border: none;
   border-radius: 0.375rem;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background 0.15s, transform 0.1s;
 }
 .comment-form .form-submit .submit:hover { background: var(--up6-red-dk); }
+.comment-form .form-submit .submit:active { transform: translateY(1px); }
 
-
+.no-comments {
+  font-family: var(--up6-sans);
+  font-size: 0.8rem;
+  color: #888;
+  margin: 0;
+}
 
 /* =============================================================
    FAQ PAGE TEMPLATE — accordion + page layout
@@ -4040,3 +4131,28 @@ html.up6-dark .meaning-suara-intro    { color: rgba(200,218,230,.5); }
 html.up6-dark .meaning-suara-acronym dt { color: #c8dae6; }
 html.up6-dark .meaning-suara-acronym dd { color: rgba(200,218,230,.82); }
 html.up6-dark .meaning-suara-close    { color: #c8dae6; border-top-color: rgba(200,218,230,.12); }
+
+/* =============================================================
+   REDUCED MOTION — WCAG 2.1 SC 2.3.3
+   Users who set "reduce motion" at OS level get no animation and
+   near-instant transitions. Opacity/colour changes are kept so
+   hover/focus feedback still reads; only movement is suppressed.
+   @since 2.8.14
+   ============================================================= */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .logo-icon,
+  .logo-icon:hover,
+  .custom-logo-link:hover .custom-logo,
+  .festive-icon {
+    animation: none !important;
+    transform: none !important;
+  }
+}

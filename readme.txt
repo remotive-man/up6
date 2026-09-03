@@ -116,7 +116,7 @@ Add `define( 'SCRIPT_DEBUG', true );` to your `wp-config.php`. The theme will lo
 
 See CHANGELOG.md inside the theme folder for the full version history.
 
-Current version: 2.8.3
+Current version: 2.8.21
 
 == Upgrade Notice ==
 

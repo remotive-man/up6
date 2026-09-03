@@ -28,7 +28,7 @@
           $item_cats = get_the_category( $ep->ID );
           if ( $item_cats ) :
           ?>
-          <span class="featured-panel-cat"><?php echo esc_html( strtoupper( $item_cats[0]->name ) ); ?></span>
+          <span class="featured-panel-cat"><?php echo esc_html( $item_cats[0]->name ); ?></span>
           <?php endif; ?>
           <a class="featured-panel-title" href="<?php echo esc_url( get_permalink( $ep->ID ) ); ?>">
             <?php echo esc_html( get_the_title( $ep->ID ) ); ?>

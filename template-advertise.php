@@ -11,7 +11,7 @@
 get_header();
 ?>
 
-<div class="site-content-inner policy-main">
+<main id="main" class="site-main site-content-inner policy-main" role="main">
   <article class="policy-content">
 
     <header class="policy-header">
@@ -42,6 +42,6 @@ get_header();
     </p>
 
   </article>
-</div>
+</main>
 
 <?php get_footer(); ?>

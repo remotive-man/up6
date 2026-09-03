@@ -1,6 +1,6 @@
 # UP6 — WordPress Child Theme
 
-**Version:** 2.8.12 · **Parent theme:** Twenty Twenty-Five · **Requires WP:** 6.4+ · **Requires PHP:** 8.2+ · **License:** GPLv2+
+**Version:** 2.8.21 · **Parent theme:** Twenty Twenty-Five · **Requires WP:** 6.4+ · **Requires PHP:** 8.2+ · **License:** GPLv2+
 
 A zero-plugin editorial news child theme for the UP6 Malaysian news portal. Built on Twenty Twenty-Five with a deep blue / accent red / beige / gold design system representing the Jalur Gemilang, full Bahasa Melayu translation (583 strings), and a self-contained suite of editorial, SEO, and content-management features.
 
@@ -18,16 +18,17 @@ A zero-plugin editorial news child theme for the UP6 Malaysian news portal. Buil
 6. [Template Files](#template-files)
 7. [Asset Structure](#asset-structure)
 8. [CSS Architecture](#css-architecture)
-9. [PHP Helper Functions](#php-helper-functions)
-10. [Custom Post Types](#custom-post-types)
-11. [Structured Data & SEO](#structured-data--seo)
-12. [Translations & i18n](#translations--i18n)
-13. [Development Standards](#development-standards)
-14. [Adding a New Page Template](#adding-a-new-page-template)
-15. [Theme Security Scanner](#theme-security-scanner)
-16. [Versioning](#versioning)
-17. [Changelog](#changelog)
-18. [Upgrading](#upgrading)
+9. [Theme Filters](#theme-filters)
+10. [PHP Helper Functions](#php-helper-functions)
+11. [Custom Post Types](#custom-post-types)
+12. [Structured Data & SEO](#structured-data--seo)
+13. [Translations & i18n](#translations--i18n)
+14. [Development Standards](#development-standards)
+15. [Adding a New Page Template](#adding-a-new-page-template)
+16. [Theme Security Scanner](#theme-security-scanner)
+17. [Versioning](#versioning)
+18. [Changelog](#changelog)
+19. [Upgrading](#upgrading)
 
 ---
 
@@ -220,6 +221,7 @@ All six social URL fields (Facebook, X, Telegram, Instagram, Threads, WhatsApp).
 
 | Setting | Key | Default | Range | Notes |
 |---|---|---|---|---|
+| Expose WebMCP tools | `up6_webmcp_enabled` | on | checkbox | `absint` |
 | Hijri Date Offset | `up6_hijri_offset` | 0 | -1, 0, +1 | Corrects for moon-sighting vs astronomical calculation |
 | Most Viewed Day Range | `up6_most_viewed_days` | 5 | 1–30 | Lookback window for Most Viewed sidebar panel and View Stats page |
 | Enable content copy protection | `up6_copy_protect` | off | checkbox | Disables right-click, text selection, Ctrl+C/A/S for non-admin visitors |
@@ -256,7 +258,7 @@ Read-only dashboard (outside the save form, AJAX-only). Four status cards: scann
 ## Features
 
 ### Single Post Layout (v2.6+)
-Single posts render full-width with no sidebar. A stepped editorial hierarchy creates visual weight: the entry header (category badge, title, standfirst excerpt, author/date meta bar) spans a wide column (`64rem` / ~1024px), while the featured image, body content, abstract/summary boxes, cite blocks, topic tags, related news, and comments sit in a narrower centred reading column (`54rem` / ~864px). The sidebar (Pilihan panel, Most Viewed, Most Active categories) is shown only on the homepage and archive pages.
+Single posts render full-width with no sidebar and no inner column. Breadcrumb, entry header (category badges, title, subtitle, author/date meta bar, share row), featured image, body, table of contents, summary and cite boxes, topic tags, and related news all span the full `.single-content-inner` width, so every element shares the same left and right edges. The comments section is the one deliberate exception: it is a contained white card (`max-width: 64rem`, centred) with the name / email / website fields in a single row, because a form does not benefit from 1,400px-wide inputs. The sidebar (Pilihan panel, Most Viewed, Most Active categories) is shown only on the homepage and archive pages.
 
 ### Subtitle / Dek Line (v2.6.14+)
 Posts can have an optional subtitle stored in `_up6_subtitle` post meta, entered via a "Subtitle" meta box in the editor sidebar. Displayed between the headline (`h1.entry-title`) and the excerpt on single posts. Rendered in italic Source Serif 4, mid-blue colour, responsive font size (`clamp(1.1rem, 2.5vw, 1.35rem)`). Retrieve programmatically with `up6_get_subtitle( $post_id )`. Save handler is nonce-verified with capability check.
@@ -272,6 +274,26 @@ Horizontal row of share buttons positioned below the byline on single posts. Pla
 
 ### Article Voting (v2.7.9+)
 Thumbs up / thumbs down buttons between article content and topic tags. Configurable via Theme Options → General: enable/disable toggle, vote count display threshold (counts hidden until N total votes reached, default 1), and optional prompt label (blank by default — recommended for news). AJAX via `wp_ajax_up6_vote` / `wp_ajax_nopriv_up6_vote` with nonce verification. Deduplication: logged-in users tracked via user meta (`_up6_voted_{post_id}`), guests via httpOnly cookie (24h TTL). Vote data stored as post meta (`_up6_votes_up`, `_up6_votes_down`) — no custom database tables. Visual states: default (grey outline), hover (green for up, red for down), voted (filled), dimmed unvoted button. Full dark mode support. Mobile stacks vertically with 44px touch targets. Replaces the Vote It Up plugin (2010).
+
+### WebMCP — Agent-Ready Tools (v2.8.16+)
+
+Implements the [W3C WebMCP](https://webmachinelearning.github.io/webmcp/) proposal (CG-DRAFT, `webmachinelearning/webmcp`) so browser-integrated AI agents can call UP6 functionality as structured tools instead of scraping the DOM. Everything is progressive enhancement: feature-detected, never the sole path to any action, silent on unsupported browsers.
+
+**Declarative** — the desktop header search `<form>` carries `toolname="search-news"`, `tooldescription`, `toolautosubmit`, and `toolparamdescription` on the `s` input. A built-in browser agent can search the site with no JavaScript involved. (Only one form per page may carry a given `toolname`; the mobile drawer form is left plain.)
+
+**Imperative** — `js/webmcp.js` registers three tools on `document.modelContext`:
+
+| Tool | Where | Returns | `readOnlyHint` | `untrustedContentHint` |
+|---|---|---|---|---|
+| `get-article` | Single posts | Headline, subtitle, Ringkasan summary, full body text, author, publish/modified/Hijri dates, categories, tags, canonical URL, word count — sourced from the page's NewsArticle JSON-LD plus DOM | `true` | `true` — body quotes third parties |
+| `list-latest` | All pages | Up to 20 recent posts (headline, excerpt, author, dates, category, URL) via `wp-json/wp/v2/posts`; optional `category` slug/name filter | `true` | `true` |
+| `list-categories` | All pages | Category names, slugs, archive URLs from a localized array (no network) | `true` | `false` |
+
+**Security posture.** No mutating tools are registered — agents inherit the reader's session and must not vote, comment, or publish on their behalf. Every tool is honestly `readOnlyHint: true`. `exposedTo` is never set, so tools are visible to same-origin documents only (spec default). The API requires a secure context; `up6_webmcp_enabled()` also checks `is_ssl()`. Tool descriptions are English (agent-facing metadata, not reader UI).
+
+**Browser support (Sep 2026):** Chrome 149 / Edge 150 Origin Trial, Brave Leo experimental, ChatGPT Desktop. Firefox and Safari have open standards-positions threads. An Origin Trial token is required for Chrome/Edge until the API ships unflagged; without one, `document.modelContext` is undefined and the script exits at the first line. The declarative form API is the least-settled part of the spec — input-schema synthesis for `<select>`/`min`/`max` and the response-delivery mechanism are open upstream issues.
+
+**Toggle:** Theme Options → General → "Expose WebMCP tools to in-browser AI agents" (default on).
 
 ### Pin to Homepage
 Any post can be pinned as the homepage hero card from the editor sidebar. A "Pin to Homepage" meta box in the editor sidebar wraps native WordPress `stick_post()` / `unstick_post()`. A red "📌 Sedang disemat" indicator shows when a post is currently pinned. If multiple posts are pinned, the most recent takes precedence. Pinned posts also appear with a 📌 column in the admin posts list.
@@ -300,8 +322,8 @@ Shown below every single post. Pulls from the same categories, excludes the curr
 ### Load More Pagination
 Archive and search pages replace native WP pagination with a Load More button. Cards fetched via `$.get()` and appended with fade-in animation. Button states: Load More → Loading… → All caught up!
 
-### Masonry Layout
-Applied to Related News grid on single posts via jQuery Masonry + imagesLoaded. Cards reposition after all images are loaded, preventing layout jumps. CSS grid fallback for no-JS environments. Clearfix applied via `::after` pseudo-element.
+### Related News Grid
+Pure CSS grid (`repeat(3, 1fr)`, `align-items: stretch`) on single posts — 2 columns at ≤900px, 1 at ≤540px. Every card in a row stretches to the tallest card's height with no JavaScript. Masonry and imagesLoaded were removed in 2.8.14.
 
 ### Ornamental Section Divider
 Between every homepage category section. SVG motif (abstract Nusantaran floral diamond with branching strokes) flanked by thin horizontal rules. Dark-mode aware (opacity-adjusted).
@@ -334,7 +356,7 @@ Single posts only. 2px red line fixed at top of viewport, width driven by `reque
 | `front-page.php` | — | — | Front page router (latest posts or static page) |
 | `index.php` | 2-column grid | Yes | Homepage: hero card + category grids + Most Recent list |
 | `archive.php` | 2-column grid | Yes | Category, tag, date, author archives with hero banner |
-| `single.php` | Full-width, 64rem header / 54rem body | **No** | Single post: full article, tags, related news, comments |
+| `single.php` | Full content width — no inner column | **No** | Single post: full article, tags, related news, comments |
 | `page.php` | Default | — | Static pages |
 | `search.php` | Full-width | No | Search results with hero banner; empty state with inline search form |
 | `404.php` | Centred | No | Page not found |
@@ -381,22 +403,34 @@ Enqueue order: parent `style.css` → child `style.css` → `mobile-patch.css` �
 | Path | Dependencies | Loaded on | Purpose |
 |---|---|---|---|
 | `js/navigation.js` | None | All pages | Mobile drawer, desktop dropdown menus, mobile search toggle, dark mode toggle, scroll progress bar |
-| `js/up6-grid.js` | jQuery, Masonry, imagesLoaded | Archive, search, single | Load More pagination on archives + Masonry on related news grid |
-| `js/jquery.masonry.min.js` | jQuery | Archive, search, single | Masonry layout library (v3) |
-| `js/jquery.imagesloaded.min.js` | jQuery | Archive, search, single | imagesLoaded library (v5) — Masonry dependency |
+| `js/up6-grid.js` | jQuery | Archive, search | Load More pagination — appends next-page cards via `$.get()` |
+| `js/webmcp.js` | None | All front-end pages (when enabled) | Registers `get-article`, `list-latest`, `list-categories` on `document.modelContext`; deferred, feature-detected |
 
 All theme CSS and JS files have corresponding `.min` versions (e.g. `style.min.css`, `js/navigation.min.js`). The minified versions are loaded by default. Set `define( 'SCRIPT_DEBUG', true )` in `wp-config.php` to load unminified source files for development.
 | `js/admin-options.js` | None | Admin: Theme Options | Tab switching on the Theme Options page |
 
-All scripts loaded in footer (`true` in `wp_enqueue_script`). `navigation.js` is vanilla JS (no jQuery dependency). Grid/masonry scripts are conditional: enqueued only on `is_archive() || is_search() || is_single()`.
+All scripts loaded in footer (`true` in `wp_enqueue_script`). `navigation.js` is vanilla JS (no jQuery dependency). `up6-grid.js` is conditional: enqueued only on `is_archive() || is_search()`.
 
 ### Includes
 
+`functions.php` is a ~240-line bootstrap: it loads the files below in order, registers theme support and image sizes, enqueues assets, and declares widget areas. Everything else lives in `includes/`, one file per concern. `theme-options.php` must load first — it defines `up6_opt()`, which almost every other file reads.
+
 | Path | Purpose |
 |---|---|
-| `includes/theme-options.php` | Admin page registration, save handler with per-key sanitisers and numeric clamping, `up6_opt()` helper, tabbed UI rendering |
+| `includes/theme-options.php` | Admin page registration, save handler with per-key sanitisers and numeric clamping, `up6_opt()` helper, tabbed UI rendering, `up6_theme_options_saved` action |
+| `bin/make-l10n-php.php` | Regenerates `languages/*.l10n.php` from `.mo` via `WP_Translation_File::transform()`. Not loaded by WordPress; run manually after any translation change |
+| `includes/webmcp.php` | WebMCP agent tools — Theme Option, enqueue + localize `js/webmcp.js`, declarative attributes for the header search form. Registers its option through the `up6_option_*` filters |
+| `includes/helpers.php` | Template helpers: `up6_logo()`, `up6_reading_time()`, `up6_hijri_date()` / `up6_get_hijri()` (+ publish-time meta hooks), `up6_get_editor_picks()`, `up6_breadcrumb()`, `up6_author_avatar()`, `up6_social_link()`, `up6_brand_inline()` |
+| `includes/customizer.php` | Site Identity fields mirrored from Theme Options (both write theme_mods) |
+| `includes/category-colours.php` | Deterministic per-category palette with Theme Options override; emits `--up6-cat-{slug}` custom properties on `wp_head` |
+| `includes/content.php` | Homepage fragment cache + invalidation hooks, `up6_faq` CPT, RSS `media:content` enrichment, `/carian/` search permalink, featured-image photo caption, content copy protection |
+| `includes/festive-icon.php` | 17-occasion registry, date-range logic, `wp_kses`-sanitised SVG renderer for the header |
+| `includes/voting.php` | Thumbs up / down: AJAX endpoint, nonce, cookie dedup, inline JS/CSS |
 | `includes/hidden-tags.php` | Hidden tag ID/slug helpers (static-cached), `UP6HiddenTagFilters` class (query, REST, sitemap, tag cloud, output filters), Cipher Gate compatibility guard, body class stripping |
 | `includes/theme-security-scanner.php` | Theme activation scanner: 18 malicious code patterns, activation interception, upload-time scanning, background visual flagging, PHP error logging |
+| `includes/schema.php` | JSON-LD (NewsArticle, BreadcrumbList, Organization, WebSite, WebPage, FAQPage), Open Graph, Twitter Card, canonical, robots |
+| `includes/view-stats.php` | Atomic view counter with bot/cookie filtering, `up6_get_most_viewed_posts()`, View Stats admin page |
+| `includes/admin.php` | Subtitle meta box, Pin to Homepage, Site Editor redirect, page-template registry (`up6_page_templates()` — single source for the dropdown filter, selector meta box, and save handler), ss-mobile crop backfill, custom author avatar profile field |
 
 ### Icons
 
@@ -458,7 +492,7 @@ The main `style.css` uses a **desktop-first** approach (47 `max-width` queries).
 
 Dark mode variants defined for all `.policy-*` classes.
 
-**`.single-article`** — single post wrapper (`max-width: 64rem`); header spans full width, content children constrained to `54rem`.
+**`.single-article`** — single post wrapper, no max-width; every child spans the full content width.
 
 **`.up6-homepage-intro`** — homepage masthead strip above the hero card. CSS grid (`auto 1fr`); red badge left, navy description band right.
 
@@ -475,9 +509,21 @@ Collapses to single-column stack at `≤640px` with chevron hidden. Dark mode: `
 
 ---
 
+## Theme Filters
+
+Added in 2.8.16 so includes can register Theme Options without editing `theme-options.php`:
+
+| Filter | Receives | Purpose |
+|---|---|---|
+| `up6_option_defaults` | `array $defaults` | Add `key => default` pairs read by `up6_opt()` |
+| `up6_option_sanitizers` | `array $sanitizers` | Add `key => callable` used by the save handler |
+| `up6_option_checkboxes` | `array $keys` | Keys that are checkboxes (absent from `$_POST` → `0`) |
+
+`includes/webmcp.php` is the reference usage. The `up6_theme_options_saved` action (2.8.14) fires after the save handler writes all mods.
+
 ## PHP Helper Functions
 
-Defined in `functions.php`, available globally in the theme:
+Defined in `includes/helpers.php` (unless noted), available globally in the theme:
 
 | Function | Signature | Returns | Purpose |
 |---|---|---|---|
@@ -529,7 +575,7 @@ All generated without plugins, hooked to `wp_head`. Defers to Yoast SEO or RankM
 |---|---|---|
 | `NewsMediaOrganization` | **All pages** | `@id: site_url#organization`, name, url, logo (ImageObject with @id), email, sameAs (social URLs). Site-wide Knowledge Panel signal |
 | `WebSite` + `SearchAction` | Homepage | `@id: site_url#website`, site name, URL, language, publisher @id ref, search endpoint (`/carian/{query}`). Triggers sitelinks search box |
-| `NewsArticle` | Single posts | headline, description, dates, author (Person + url + bio + avatar), publisher (@id ref), image array, articleSection, keywords, inLanguage, `isAccessibleForFree`, `wordCount`, `speakable` (SpeakableSpecification targeting `.entry-title`, `.entry-excerpt`, `.up6-ringkasan`) |
+| `NewsArticle` | Single posts | headline, description, dates, author (Person + url + bio + avatar), publisher (@id ref), image array, articleSection, keywords, inLanguage, `isAccessibleForFree`, `wordCount`, `speakable` (SpeakableSpecification targeting `.entry-title`, `.entry-subtitle`, `.up6-ringkasan`) |
 | `BreadcrumbList` | Single posts | Home → Category → Post Title (mirrors visible breadcrumb) |
 | `BreadcrumbList` | Category, tag, search, static pages | Home → Current page (category/tag name, search query, or page title) |
 | `NewsMediaOrganization` | Contact page | Same `@id`, plus contactPoint, address (PostalAddress), telephone, email |
@@ -579,32 +625,51 @@ Entirely skipped when Yoast SEO or RankMath is active — those plugins manage `
 
 | File | Purpose | Entries |
 |---|---|---|
-| `languages/up6.pot` | Translation template (source of truth for `msgid` entries) | — |
-| `languages/ms_MY.po` | Bahasa Melayu translation source | 515 |
-| `languages/ms_MY.mo` | Compiled binary (must be recompiled after any `.po` change) | 354 compiled (511 translated) |
+| `languages/up6.pot` | Translation template — regenerated from source at 2.8.15 | 605 |
+| `languages/ms_MY.po` | Bahasa Melayu translation source | 604 translated · 0 fuzzy · 0 untranslated |
+| `languages/ms_MY.mo` | Compiled binary — WordPress ≤ 6.4 reads this | 604 |
+| `languages/ms_MY.l10n.php` | PHP translation cache — WordPress 6.5+ prefers this over `.mo` | 604 |
 
 ### Plural Forms
 
 The `.po` header declares `nplurals=1; plural=0;` (Malay has no grammatical plural). All plural entries only need `msgstr[0]`.
 
-### Recompiling
+### Full regeneration workflow
+
+Run this after adding or changing any translatable string in PHP. Every step is required — a stale `.mo` or `.l10n.php` makes WordPress fall back to English for the affected strings with no visible error.
 
 ```bash
-# Preferred: WP-CLI
-wp i18n make-mo languages/ms_MY.po
+cd wp-content/themes/up6
 
-# Alternative: Python Babel
-python3 -c "
-from babel.messages.pofile import read_po
-from babel.messages.mofile import write_mo
-with open('languages/ms_MY.po', 'rb') as f:
-    cat = read_po(f)
-with open('languages/ms_MY.mo', 'wb') as f:
-    write_mo(f, cat)
-"
+# 1. Regenerate the template from source
+find . -name '*.php' -not -path './languages/*' | sort > /tmp/files.txt
+xgettext --language=PHP --from-code=UTF-8 \
+  -k__ -k_e -k_x:1,2c -k_ex:1,2c -k_n:1,2 -k_nx:1,2,4c \
+  -kesc_html__ -kesc_html_e -kesc_html_x:1,2c \
+  -kesc_attr__ -kesc_attr_e -kesc_attr_x:1,2c \
+  -k_n_noop:1,2 -k_nx_noop:1,2,3c \
+  --package-name="UP6" --add-comments=translators \
+  -o languages/up6.pot --files-from=/tmp/files.txt
+sed -i 's/charset=CHARSET/charset=UTF-8/' languages/up6.pot
+
+# 2. Merge into the Malay catalogue (updates references, flags changed strings fuzzy)
+msgmerge --update --backup=none --no-wrap languages/ms_MY.po languages/up6.pot
+
+# 3. Review — translate anything untranslated, resolve fuzzies
+msgattrib --untranslated --no-wrap languages/ms_MY.po
+msgattrib --only-fuzzy   --no-wrap languages/ms_MY.po
+
+# 4. Compile (--check verifies placeholders match between msgid and msgstr)
+msgfmt --check --statistics -o languages/ms_MY.mo languages/ms_MY.po
+
+# 5. Regenerate the PHP cache (WP 6.5+) — uses WordPress's own exporter
+wp eval-file bin/make-l10n-php.php                 # with WP-CLI
+php bin/make-l10n-php.php /path/to/wp-load.php     # without
 ```
 
-**Critical:** the `.mo` binary must use a 7-field header (28 bytes). A 6-field header silently shifts string offsets by 4 bytes, breaking all translations with no visible error. Always recompile after editing the `.po` — a stale `.mo` causes WordPress to fall back to English source strings for any entries added after the last compile.
+**Never hand-build `.l10n.php`.** WordPress `explode()`s every entry and expects plural forms as one `\0`-joined string; a PHP array there is a `TypeError` on every `_n()` call (this shipped in 2.8.15–2.8.16). `bin/make-l10n-php.php` calls `WP_Translation_File::transform()`, so its output is byte-identical to `wp i18n make-php`. The `.l10n.php` must be regenerated whenever the `.mo` is — WordPress prefers it over the `.mo` and will otherwise serve stale translations.
+
+**On duplicates:** `msgfmt` refuses to compile a `.po` containing duplicate `msgid`s. If it reports "duplicate message definition", run `msguniq --use-first -o languages/ms_MY.po languages/ms_MY.po` first. The 2.8.14 cleanup removed 43 such duplicates.
 
 ### Adding a New Language
 
@@ -640,12 +705,13 @@ This separation is **non-negotiable**. PHP contains only English source strings 
 
 ### Accessibility
 
-- Skip-to-content link (`<a class="skip-link" href="#content">`).
+- Skip-to-content link (`<a class="skip-link" href="#main">`) — targets the `<main>` landmark, present on every template including 404 and Advertise.
 - 101 ARIA attribute instances across templates.
 - Keyboard navigation: Escape closes drawers and dropdowns, focus returns to trigger element.
 - `aria-expanded`, `aria-hidden`, `aria-controls` on mobile nav, mobile search, dropdown menus.
 - `role` attributes: `banner`, `main`, `complementary`, `contentinfo`, `search`, `progressbar`, `list`, `listitem`.
 - `focus-visible` outlines on all interactive elements (added via `mobile-patch.css`).
+- `prefers-reduced-motion: reduce` honoured (WCAG 2.1 SC 2.3.3) — all animations and transitions collapse to ~0ms; logo bounce and festive-icon fade are disabled outright. Colour/opacity hover feedback is preserved.
 
 ---
 
@@ -672,17 +738,11 @@ This separation is **non-negotiable**. PHP contains only English source strings 
 
 4. **Recompile** `ms_MY.mo` (see [Translations & i18n](#translations--i18n) for commands).
 
-5. **Register in `functions.php`** in three places:
+5. **Register in `includes/admin.php`** — one line in `up6_page_templates()`:
    ```php
-   // 1. theme_page_templates filter:
-   $templates['template-my-page.php'] = __( 'My Page Name', 'up6' );
-
-   // 2. up6_page_template_meta_box $templates array:
    'template-my-page.php' => __( 'My Page Name', 'up6' ),
-
-   // 3. save_post_page $allowed array:
-   'template-my-page.php',
    ```
+   The block-editor dropdown filter, the selector meta box, and the save-handler allow-list all read from this one function.
 
 6. **Set the template** on a page via the **Page Template** meta box in the editor sidebar.
 
@@ -765,8 +825,17 @@ The homepage hero image uses a proper `<img>` tag with `fetchpriority="high"`, `
 ### View Counter Deduplication (v2.7.15+)
 Each visitor receives a `up6_viewed_{post_id}` httpOnly cookie (24h TTL) on first view. Repeat visits within 24 hours are not counted. Prevents inflated view counts from page refreshes, back-button navigation, and bots that bypass UA filtering.
 
+### View Counter Atomic Increment (v2.8.14+)
+The count is incremented with a single `UPDATE … SET meta_value = meta_value + 1` rather than a PHP read-modify-write, so concurrent requests on a viral article no longer lose counts. `add_post_meta( …, true )` handles the first-ever view; `wp_cache_delete()` keeps the object cache honest.
+
+### Homepage Fragment Cache (v2.8+)
+The category-grid HTML is cached in the `up6_homepage_cats` transient (5-minute TTL). It is invalidated on post save / trash / untrash / delete, category create / edit / delete, Customizer save, and Theme Options save (via the `up6_theme_options_saved` action), since cat count, posts-per-cat, excerpt length, and show-empty are all baked into the fragment.
+
+### Query Hygiene (v2.8.14+)
+Every non-paginated `WP_Query` (hero, category grids, most recent, related news) sets `no_found_rows => true`, dropping the `SQL_CALC_FOUND_ROWS` count query — five fewer queries on every homepage render.
+
 ### Conditional Script Loading
-jQuery, Masonry, and imagesLoaded are only enqueued on archive, search, and single post pages. `navigation.js` (vanilla JS, no dependencies) loads on all pages. Admin assets (`admin-options.css`, `admin-options.js`) only load on the Theme Options page.
+jQuery and `up6-grid.js` are only enqueued on archive and search pages. Single posts load no jQuery at all. `navigation.js` (vanilla JS, no dependencies) loads on all pages. Admin assets (`admin-options.css`, `admin-options.js`) only load on the Theme Options page.
 
 ---
 
