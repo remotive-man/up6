@@ -17,7 +17,7 @@ Set your site language to Bahasa Melayu and the entire interface — article byl
 
 = What's included =
 
-* Full Bahasa Melayu (ms_MY) translation — 583 strings, zero untranslated
+* Full Bahasa Melayu (ms_MY) translation — 606 strings, zero untranslated
 * Dual Gregorian + Islamic (Hijri) date display — in the navigation bar and on every article, with Malay month names and a correction offset for Malaysia's official moon-sighting calendar; Hijri dates locked at publish time so offset changes don't alter historical articles
 * Festive occasion icons — 17 hand-crafted colourful icons for Malaysian public holidays (Aidilfitri, Raya Haji, Ramadan, Maal Hijrah, CNY, Deepavali, Thaipusam, Hari Kebangsaan, and more), displayed beside the logo during the selected period
 * Dark mode — one click in the header, preference remembered between visits
@@ -33,9 +33,10 @@ Set your site language to Bahasa Melayu and the entire interface — article byl
 * Reading time, published date with time, last-updated indicator, and view count in every article byline
 * Hidden Tags — mark certain tags to keep their articles out of public listings while still accessible by direct link
 * Built-in SEO — structured data for Google News (JSON-LD NewsArticle, WebSite, Organization), microdata on the homepage intro for site name and description, Open Graph tags for social sharing, canonical URLs, and noindex on pages that should not be indexed
+* WebMCP agent tools — in-browser AI agents (Chrome/Edge via origin trial, Brave Leo, ChatGPT Desktop) can search the site and read articles as structured data instead of scraping; read-only, switchable in Theme Options
 * Built-in security scanner — scans installed themes for 18 malicious code patterns, blocks activation of compromised themes, SHA-256 file integrity checking, email alerts, scan history log
 * FAQ page with accordion layout, eligible for Google Rich Results
-* Eight ready-made page templates: About, Editorial Policy, Privacy Policy, Disclaimer, Contact, FAQ, Corrections, and The Meaning of 6
+* Nine ready-made page templates: About, Editorial Policy, Privacy Policy, Disclaimer, Contact, FAQ, Corrections, Advertise, and The Meaning of 6
 * Optional content copy protection — disable right-click and text selection for non-logged-in visitors
 * Email address in the footer is protected against spam bots automatically
 * Performance optimised — LCP hero image with fetchpriority, all CSS/JS minified (33% smaller), conditional script loading
@@ -82,6 +83,10 @@ It is fully automatic. The sidebar selects the most recent post from each differ
 = How do I add a subtitle to an article? =
 Open the post in the editor and find the "Subtitle" box in the right sidebar. Type a short explanatory line — it appears in italic below the headline on the article page.
 
+= What is WebMCP and do I need to do anything? =
+
+Nothing to set up. UP6 exposes read-only tools (search, get article, list latest, list categories) that AI agents built into the browser can call. It is on by default under Theme Options → General and does nothing in browsers that lack the feature. The Chrome/Edge origin-trial token embedded in the theme expires on 17 November 2026; renew it at developer.chrome.com/origintrials and replace the constant in includes/webmcp.php.
+
 = How do I set the festive occasion icon? =
 Go to Appearance → Theme Options → General → Festive Occasion. Pick the occasion from the dropdown and optionally set Show From and Show Until dates. The icon appears beside the logo during the selected period.
 
@@ -116,7 +121,7 @@ Add `define( 'SCRIPT_DEBUG', true );` to your `wp-config.php`. The theme will lo
 
 See CHANGELOG.md inside the theme folder for the full version history.
 
-Current version: 2.8.21
+Current version: 2.8.24
 
 == Upgrade Notice ==
 

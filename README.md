@@ -1,8 +1,8 @@
 # UP6 — WordPress Child Theme
 
-**Version:** 2.8.21 · **Parent theme:** Twenty Twenty-Five · **Requires WP:** 6.4+ · **Requires PHP:** 8.2+ · **License:** GPLv2+
+**Version:** 2.8.24 · **Parent theme:** Twenty Twenty-Five · **Requires WP:** 6.4+ · **Requires PHP:** 8.2+ · **License:** GPLv2+
 
-A zero-plugin editorial news child theme for the UP6 Malaysian news portal. Built on Twenty Twenty-Five with a deep blue / accent red / beige / gold design system representing the Jalur Gemilang, full Bahasa Melayu translation (583 strings), and a self-contained suite of editorial, SEO, and content-management features.
+A zero-plugin editorial news child theme for the UP6 Malaysian news portal. Built on Twenty Twenty-Five with a deep blue / accent red / beige / gold design system representing the Jalur Gemilang, full Bahasa Melayu translation (606 strings), and a self-contained suite of editorial, SEO, and content-management features.
 
 **Key characteristics:** no plugin dependencies for core functionality, classic PHP templates (not FSE block templates), full dark mode, Hijri date support (locked at publish time), structured data (JSON-LD), hidden tag filtering, post view counter (cookie-deduplicated), article voting (thumbs up/down), social share bar (10 platforms), subtitle/dek meta box, pin-to-homepage system, automated diverse editor's picks sidebar, festive occasion icons (17 SVG), optional content copy protection, clean search permalinks, built-in theme security scanner (18 malicious code patterns, SHA-256 integrity checking, email alerts), LCP-optimised hero image (`fetchpriority="high"`, `srcset`), minified CSS/JS assets (33% reduction), and a responsive mobile-first CSS patch layer.
 
@@ -78,7 +78,8 @@ Defined as CSS custom properties in `:root` (`style.css` lines 21–37):
 
 | Token | Variable | Value | Usage |
 |---|---|---|---|
-| Deep Blue | `--up6-deep` | `#1B3C53` | Primary text, headers, nav backgrounds |
+| Deep Blue | `--up6-deep-surface` | `#1B3C53` | `#132535` | Navy used as a **background** (dropdown, drawer, hero base, buttons). Unlike `--up6-deep`, stays dark in dark mode |
+| `--up6-deep` | `#1B3C53` | Primary text, headers, nav backgrounds |
 | Mid Blue | `--up6-mid` | `#2E5871` | Secondary text, hover states |
 | Dark Blue | `--up6-dark` | `#162f42` | Nav row background |
 | Accent Red | `--up6-red` | `#C0392B` | CTAs, badges, active states, section dots |
@@ -116,6 +117,8 @@ When `html.up6-dark` is active, the tokens are remapped:
 | Body text, excerpts | Source Serif 4 | 400, 600, 700 | Google Fonts |
 
 CSS variables: `--up6-sans` and `--up6-serif`.
+
+**Homepage type scale (2.8.23+).** Card headlines 18px, excerpts 15px, sidebar titles 14.4–15.2px, mission-strip description 16px, kickers and dates 11–12px. Nothing on the homepage below 10.4px. Hero and section headings unchanged.
 
 ### Layout
 
@@ -291,7 +294,7 @@ Implements the [W3C WebMCP](https://webmachinelearning.github.io/webmcp/) propos
 
 **Security posture.** No mutating tools are registered — agents inherit the reader's session and must not vote, comment, or publish on their behalf. Every tool is honestly `readOnlyHint: true`. `exposedTo` is never set, so tools are visible to same-origin documents only (spec default). The API requires a secure context; `up6_webmcp_enabled()` also checks `is_ssl()`. Tool descriptions are English (agent-facing metadata, not reader UI).
 
-**Browser support (Sep 2026):** Chrome 149 / Edge 150 Origin Trial, Brave Leo experimental, ChatGPT Desktop. Firefox and Safari have open standards-positions threads. An Origin Trial token is required for Chrome/Edge until the API ships unflagged; without one, `document.modelContext` is undefined and the script exits at the first line. The declarative form API is the least-settled part of the spec — input-schema synthesis for `<select>`/`min`/`max` and the response-delivery mechanism are open upstream issues.
+**Browser support (Sep 2026):** Chrome 149–156 and Edge 150+ via the **origin-trial token** emitted in `wp_head` (`<meta http-equiv="origin-trial">`, priority 0). The token covers `https://up6.org` and all subdomains and **expires 17 November 2026** — renew at developer.chrome.com/origintrials and replace `UP6_WEBMCP_OT_TOKEN` in `includes/webmcp.php`. An expired token is ignored silently; nothing breaks, the tools just stop appearing in Chrome/Edge. Brave Leo (experimental) and ChatGPT Desktop need no token. Firefox and Safari have open standards-positions threads. Chrome disables a trial feature site-wide if it exceeds 0.5% of all Chrome page loads over 14 days — not a concern at UP6's scale. The declarative form API is the least-settled part of the spec — input-schema synthesis for `<select>`/`min`/`max` and the response-delivery mechanism are open upstream issues.
 
 **Toggle:** Theme Options → General → "Expose WebMCP tools to in-browser AI agents" (default on).
 

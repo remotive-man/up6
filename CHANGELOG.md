@@ -4,6 +4,60 @@ All notable changes to UP6 are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 Versions: Major (breaking/structural), Minor (new features), Patch (fixes/translations).
 
+## [2.8.24] — 2026-09-03
+
+### Fixed — dark mode: navy surfaces turned light blue
+
+`--up6-deep` is remapped in dark mode from navy (`#1B3C53`) to `#c8dae6` because it is the *ink* token — text needs to go light. Ten rules were also using it as a **background**, so in dark mode they became light blue with white text on top. Most visible: the desktop nav dropdown (unreadable) and the mobile drawer. Also affected: hero card base, pagination current page, 404 button, contact-form submit, and the hover states of copy-link, tag pills, and Load More.
+
+**`style.css`**
+- New token `--up6-deep-surface`: `#1B3C53` in light, `#132535` in dark. Navy-as-a-background that stays dark in both modes.
+- Those ten rules now use `--up6-deep-surface`. The three navy surfaces that already had explicit dark overrides (brand row, mobile search bar, footer) are untouched.
+- Dark dropdown gets a stronger shadow plus a 1px hairline so it separates from the near-black nav row.
+
+Rule for future work: `--up6-deep` is for text and borders. Anything that paints navy as a fill uses `--up6-deep-surface`.
+
+---
+
+## [2.8.23] — 2026-09-03
+
+### Changed — homepage type scale raised
+
+The homepage had almost nothing at a comfortable reading size except the hero: card headlines at 15.2px, the mission-strip description at 13px, sidebar titles at 12.8px over 8.8px labels. Sixteen `font-size` declarations raised in `style.css`; no layout, spacing, weight, or line-height changes (all already relative, so they scale with the text).
+
+| Element | Before | After |
+|---|---|---|
+| Mission strip description (`.up6-homepage-desc-body`) | 13px | 16px |
+| Mission strip eyebrow | 9px | 11px |
+| Card headline (`.article-card h3`) | 15.2px | 18px |
+| Card excerpt | 14px | 15px |
+| Card author / date | 10.4 / 9.6px | 12px |
+| Card category kicker | 9.6px | 11px |
+| Pilihan Editor title | 12.8px | 15.2px |
+| Pilihan Editor category / date | 8.8 / 9.6px | 10.4 / 11.2px |
+| Paling Dibaca title | 12.8px | 14.4px |
+| Paling Dibaca date | 9.6px | 11.2px |
+| Terbaharu list title / date | 13.6 / 9.6px | 16 / 11.2px |
+| Nav-bar date and Hijri | 10px | 11.2px |
+| Footer copyright | 10px | 11.2px |
+
+Two mobile overrides that would have undercut this on phones also raised: `.up6-homepage-desc-body` at ≤640px 12px → 15px; `.article-card h3` at ≤540px 14.8px → 17px (single-column has more room per card, not less).
+
+Pilihan Editor is set a half-step above Paling Dibaca so the sidebar has a reading order. Hero title, section headings, mission-strip H1, nav menu, Paling Aktif, and footer tagline unchanged.
+
+---
+
+## [2.8.22] — 2026-09-03
+
+### Added — WebMCP origin-trial token (Chrome / Edge now live)
+- `includes/webmcp.php` defines `UP6_WEBMCP_OT_TOKEN` and `UP6_WEBMCP_OT_EXPIRY` and emits `<meta http-equiv="origin-trial" content="…">` on `wp_head` at priority 0, gated on the same Theme Option as the rest of WebMCP and skipped on admin/feed. Token payload verified before embedding: origin `https://up6.org:443`, feature `WebMCP`, subdomains included, **expiry 17 Nov 2026**.
+- Theme Options hint and README updated with the expiry and renewal URL. ms-MY translation updated; `.mo` and `.l10n.php` regenerated via `bin/make-l10n-php.php`.
+- `readme.txt`: WebMCP added to the feature list with a FAQ entry covering the token expiry; stale counts corrected (translation strings 583 → 606, page templates eight → nine). README intro count corrected to 606.
+
+Effect: `document.modelContext` now exists on up6.org in Chrome 149–156 and Edge 150+, so `search-news`, `get-article`, `list-latest`, and `list-categories` are reachable from those browsers' agents. Brave Leo and ChatGPT Desktop were already live.
+
+---
+
 ## [2.8.21] — 2026-09-03
 
 ### Changed — comments section redesigned as a contained card

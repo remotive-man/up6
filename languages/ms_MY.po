@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: UP6 2.6.39\n"
 "Report-Msgid-Bugs-To: contact@up6.org\n"
-"POT-Creation-Date: 2026-09-02 20:53+0000\n"
+"POT-Creation-Date: 2026-09-03 04:18+0000\n"
 "PO-Revision-Date: 2026-03-18 08:38+0800\n"
 "Last-Translator: UP6 Editorial <contact@up6.org>\n"
 "Language-Team: Malay <ms@li.org>\n"
@@ -776,8 +776,8 @@ msgid "Expose WebMCP tools to in-browser AI agents"
 msgstr "Dedahkan alat WebMCP kepada ejen AI dalam pelayar"
 
 #: includes/theme-options.php:558
-msgid "Registers read-only tools (search, get article, list latest, list categories) that browser-integrated AI agents can call directly instead of scraping the page. No tool can vote, comment, or publish. Requires HTTPS. Browser support is currently Chrome/Edge Origin Trial, Brave Leo, and ChatGPT Desktop — on other browsers this setting has no effect."
-msgstr "Mendaftarkan alat baca sahaja (carian, dapatkan artikel, senarai terkini, senarai kategori) yang boleh dipanggil terus oleh ejen AI bersepadu pelayar tanpa perlu mengikis halaman. Tiada alat yang boleh mengundi, mengulas, atau menerbitkan. Memerlukan HTTPS. Sokongan pelayar buat masa ini ialah Origin Trial Chrome/Edge, Brave Leo, dan ChatGPT Desktop — pada pelayar lain tetapan ini tidak memberi kesan."
+msgid "Registers read-only tools (search, get article, list latest, list categories) that browser-integrated AI agents can call directly instead of scraping the page. No tool can vote, comment, or publish. Requires HTTPS. Chrome and Edge are enabled through an origin-trial token that expires on 17 November 2026 (renew at developer.chrome.com/origintrials); Brave Leo and ChatGPT Desktop need no token. Other browsers ignore this setting."
+msgstr "Mendaftarkan alat baca sahaja (carian, dapatkan artikel, senarai terkini, senarai kategori) yang boleh dipanggil terus oleh ejen AI bersepadu pelayar tanpa perlu mengikis halaman. Tiada alat yang boleh mengundi, mengulas, atau menerbitkan. Memerlukan HTTPS. Chrome dan Edge didayakan melalui token origin trial yang tamat pada 17 November 2026 (perbaharui di developer.chrome.com/origintrials); Brave Leo dan ChatGPT Desktop tidak memerlukan token. Pelayar lain mengabaikan tetapan ini."
 
 #: includes/theme-options.php:566
 msgid "noindex search results and policy pages"

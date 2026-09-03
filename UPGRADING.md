@@ -11,8 +11,8 @@ This document captures planned improvements, open architectural decisions, and t
 **WebMCP: declarative comment form (no autosubmit)**
 `comment_form()` could carry `toolname="post-comment"` *without* `toolautosubmit`, so an agent can draft a comment for the reader to review and submit manually — the spec's intended pattern for user-authored content. Needs a `comment_form_defaults` filter to inject the attributes and a `:tool-form-active` style so the reader sees the agent-filled state. Deferred until the declarative response-delivery mechanism settles upstream.
 
-**WebMCP: Origin Trial token**
-Register `up6.org` for the Chrome/Edge WebMCP Origin Trial and emit the token via `<meta http-equiv="origin-trial">` in `wp_head`. Until then the imperative tools are only reachable from Brave Leo and ChatGPT Desktop.
+**WebMCP: renew the origin-trial token before 17 Nov 2026**
+The Chrome/Edge token in `includes/webmcp.php` expires then. Re-register at developer.chrome.com/origintrials (origin `https://up6.org`, subdomains on) and replace `UP6_WEBMCP_OT_TOKEN` / `UP6_WEBMCP_OT_EXPIRY`. If the trial has ended and the API shipped unflagged, delete the constant and the `wp_head` emitter instead.
 
 **Font preload hints**
 The two most-used font files (`dm-sans-700.woff2`, `source-serif-4-400.woff2`) should get `<link rel="preload" as="font" type="font/woff2" crossorigin>` in `wp_head`. Fonts are already self-hosted with `font-display: swap`; preloading the primary weights would move first text render forward by roughly 100ms.
@@ -136,6 +136,7 @@ All UP6 versions share the same settings storage format (WordPress theme mods). 
 | Version | Change |
 |---|---|
 | 2.8.18 | Sandbox must run in ms_MY with a subcategory and view data; mbstring note corrected |
+| 2.8.22 | Origin-trial token shipped; near-term item changed to renewal reminder |
 | 2.8.17 | Added mandatory pre-release sandbox verification procedure |
 | 2.8.16 | Added WebMCP to Recently Completed; added declarative comment form and Origin Trial token to Near-term |
 | 2.8.15 | Cleared shipped roadmap items (card partial, advertise template, fragment cache, functions.php split); added font-preload, dark-mode token refactor, and jQuery removal to Near-term; added page-template-filename contract note; updated jQuery note |

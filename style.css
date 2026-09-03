@@ -5,7 +5,7 @@ Description: A child theme of Twenty Twenty-Five for UP6 — a Malaysian editori
 Author: UP6
 Author URI: https://up6.org
 Template: twentytwentyfive
-Version: 2.8.21
+Version: 2.8.24
 Requires at least: 6.4
 Requires PHP: 8.2
 License: GNU General Public License v2 or later
@@ -27,6 +27,7 @@ Tags: news, blog, two-columns, right-sidebar, custom-logo, custom-colors, custom
    ============================================================= */
 :root {
   --up6-deep:    #1B3C53;
+  --up6-deep-surface: #1B3C53; /* navy as a BACKGROUND — stays dark in dark mode; --up6-deep becomes ink there */
   --up6-mid:     #2E5871;
   --up6-dark:    #162f42;
   --up6-red:     #C0392B;
@@ -405,6 +406,7 @@ html.up6-dark .header-theme-toggle .icon-moon { display: none; }
 html.up6-dark {
   --up6-bg:      #0f1923;
   --up6-deep:    #c8dae6;
+  --up6-deep-surface: #132535;
   --up6-mid:     #90b4c8;
   --up6-border:  rgba(255,255,255,.08);
   --up6-shadow:  rgba(0,0,0,.25);
@@ -553,7 +555,7 @@ html.up6-dark .footer-bar {
   top: 100%;
   left: 0;
   min-width: 13rem;
-  background: var(--up6-deep);
+  background: var(--up6-deep-surface);
   border-top: 3px solid var(--up6-red);
   border-radius: 0 0 0.5rem 0.5rem;
   box-shadow: 0 8px 24px rgba(27,60,83,.28);
@@ -587,6 +589,9 @@ html.up6-dark .footer-bar {
   color: var(--up6-white);
 }
 .primary-navigation .sub-menu li a::after { display: none; }
+html.up6-dark .primary-navigation .sub-menu {
+  box-shadow: 0 8px 24px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.06);
+}
 
 /* --- Mobile drawer dropdowns --- */
 .mobile-nav-list .menu-item-has-children > a {
@@ -627,7 +632,7 @@ html.up6-dark .footer-bar {
 /* Date — sits flush right inside the nav row */
 .nav-date {
   font-family: var(--up6-sans);
-  font-size: 0.625rem;
+  font-size: 0.7rem;
   letter-spacing: 0.06em;
   white-space: nowrap;
   margin-left: auto;
@@ -651,7 +656,7 @@ html.up6-dark .footer-bar {
 /* --- Mobile nav drawer --- */
 .mobile-nav-drawer {
   display: none;
-  background: var(--up6-deep);
+  background: var(--up6-deep-surface);
   padding: 1rem var(--up6-pad);
 }
 .mobile-nav-drawer.is-open {
@@ -915,7 +920,7 @@ html.up6-dark .footer-bar {
 .up6-homepage-eyebrow {
   display: block;
   font-family: var(--up6-sans);
-  font-size: 0.5625rem;       /* 9px */
+  font-size: 0.6875rem;      /* 11px */
   font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -957,7 +962,7 @@ html.up6-dark .footer-bar {
 /* Inner wrapper — single flex child, prevents anonymous text-node flex items */
 .up6-homepage-desc-body {
   font-family: var(--up6-serif);
-  font-size: 0.8125rem;
+  font-size: 1rem;
   line-height: 1.78;
   color: rgba(255, 255, 255, 0.82);
   width: 100%;
@@ -1024,7 +1029,7 @@ html.up6-dark .footer-bar {
     border-radius: 0 0 8px 8px;
   }
   .up6-homepage-desc-body {
-    font-size: 0.75rem;
+    font-size: 0.9375rem;      /* 15px — was 12px, below the desktop size it replaced */
   }
 }
 
@@ -1063,7 +1068,7 @@ html.up6-dark .footer-bar {
   position: relative;
   border-radius: 0.625rem;
   overflow: hidden;
-  background: var(--up6-deep);
+  background: var(--up6-deep-surface);
   min-height: 420px;
   text-decoration: none;
   transition: box-shadow 0.15s;
@@ -1305,7 +1310,7 @@ html.up6-dark .section-divider-ornament .sdo-line {
   display: block;
   margin-bottom: 0.5rem;
   font-family: var(--up6-sans);
-  font-size: 0.65rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--up6-deep);
 }
@@ -1328,7 +1333,7 @@ html.up6-dark .section-divider-ornament .sdo-line {
 }
 .card-category {
   font-family: var(--up6-sans);
-  font-size: 0.6rem;
+  font-size: 0.6875rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.12em;
@@ -1344,7 +1349,7 @@ html.up6-dark .section-divider-ornament .sdo-line {
 
 .article-card h3 {
   font-family: var(--up6-sans);
-  font-size: 0.95rem;
+  font-size: 1.125rem;
   font-weight: 700;
   line-height: 1.35;
   color: var(--up6-deep);
@@ -1355,7 +1360,7 @@ html.up6-dark .section-divider-ornament .sdo-line {
 
 .card-excerpt {
   font-family: var(--up6-serif);
-  font-size: 0.875rem;
+  font-size: 0.9375rem;
   color: #666;
   line-height: 1.6;
   margin: 0 0 0.75rem;
@@ -1372,7 +1377,7 @@ html.up6-dark .section-divider-ornament .sdo-line {
 
 .card-date {
   font-family: var(--up6-sans);
-  font-size: 0.6rem;
+  font-size: 0.75rem;
   color: #aaa;
   display: block;
   margin-top: auto;
@@ -1415,7 +1420,7 @@ html.up6-dark .section-divider-ornament .sdo-line {
 
 .recent-title {
   font-family: var(--up6-sans);
-  font-size: 0.85rem;
+  font-size: 1rem;
   font-weight: 700;
   color: var(--up6-deep);
   line-height: 1.35;
@@ -1426,7 +1431,7 @@ html.up6-dark .section-divider-ornament .sdo-line {
 
 .recent-date {
   font-family: var(--up6-sans);
-  font-size: 0.6rem;
+  font-size: 0.7rem;
   color: #aaa;
   white-space: nowrap;
   flex-shrink: 0;
@@ -1493,7 +1498,7 @@ html.up6-dark .section-divider-ornament .sdo-line {
 
 .featured-panel-cat {
   font-family: var(--up6-sans);
-  font-size: 0.55rem;
+  font-size: 0.65rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -1505,7 +1510,7 @@ html.up6-dark .section-divider-ornament .sdo-line {
 .featured-panel-title {
   display: block;
   font-family: var(--up6-sans);
-  font-size: 0.8rem;
+  font-size: 0.95rem;
   font-weight: 700;
   line-height: 1.35;
   color: var(--up6-deep);
@@ -1516,7 +1521,7 @@ html.up6-dark .section-divider-ornament .sdo-line {
 
 .featured-panel-date {
   font-family: var(--up6-sans);
-  font-size: 0.6rem;
+  font-size: 0.7rem;
   color: #aaa;
   display: block;
   margin-top: 0.25rem;
@@ -1709,7 +1714,7 @@ html.up6-dark .most-viewed-rank { color: var(--up6-red-lt); }
 
 .most-viewed-title {
   font-family: var(--up6-sans);
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   font-weight: 700;
   line-height: 1.4;
   color: var(--up6-deep);
@@ -1725,7 +1730,7 @@ html.up6-dark .most-viewed-title:hover { color: var(--up6-red-lt); }
 .most-viewed-meta { display: flex; align-items: center; gap: 0.5rem; }
 .most-viewed-date {
   font-family: var(--up6-sans);
-  font-size: 0.6rem;
+  font-size: 0.7rem;
   font-weight: 600;
   color: #aaa;
   white-space: nowrap;
@@ -2027,7 +2032,7 @@ html.up6-dark .meta-item--reading-time .meta-icon { color: #c8dae6; }
 .share-btn--reddit:hover    { background: #FF4500; color: #fff; }
 .share-btn--pinterest:hover { background: #E60023; color: #fff; }
 .share-btn--email:hover     { background: var(--up6-mid); color: #fff; }
-.share-btn--copy:hover      { background: var(--up6-deep); color: #fff; }
+.share-btn--copy:hover      { background: var(--up6-deep-surface); color: #fff; }
 .share-btn--copy.is-copied  { background: #2D6A4F; color: #fff; }
 
 /* Dark mode */
@@ -2406,7 +2411,7 @@ html.up6-dark .vote-btn--down.is-voted { background: #a8302a; border-color: #a83
   transition: background 0.15s, color 0.15s;
 }
 .entry-tags a:hover {
-  background: var(--up6-deep);
+  background: var(--up6-deep-surface);
   color: var(--up6-white);
 }
 
@@ -2494,7 +2499,7 @@ html.up6-dark .vote-btn--down.is-voted { background: #a8302a; border-color: #a83
 }
 .pagination .page-numbers:hover,
 .pagination .page-numbers.current {
-  background: var(--up6-deep);
+  background: var(--up6-deep-surface);
   color: var(--up6-white);
   border-color: var(--up6-deep);
 }
@@ -2519,7 +2524,7 @@ html.up6-dark .vote-btn--down.is-voted { background: #a8302a; border-color: #a83
   transition: background 0.2s, color 0.2s, border-color 0.2s;
 }
 .up6-load-more-btn:hover:not(:disabled) {
-  background: var(--up6-deep);
+  background: var(--up6-deep-surface);
   color: var(--up6-white);
 }
 .up6-load-more-btn:disabled {
@@ -2745,7 +2750,7 @@ html.up6-dark .up6-load-more-btn:hover:not(:disabled) {
 
 .footer-copyright {
   font-family: var(--up6-sans);
-  font-size: 0.625rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   line-height: 1;
@@ -2844,7 +2849,7 @@ html.up6-dark .up6-load-more-btn:hover:not(:disabled) {
   display: inline-block;
   margin-top: 1.5rem;
   padding: 0.75rem 2rem;
-  background: var(--up6-deep);
+  background: var(--up6-deep-surface);
   color: var(--up6-white);
   font-family: var(--up6-sans);
   font-weight: 700;
@@ -3481,7 +3486,7 @@ html.up6-dark .contact-form-wrap .wpcf7-form textarea {
   letter-spacing: 0.06em;
   text-transform: uppercase;
   padding: 0.75rem 2.5rem;
-  background: var(--up6-deep);
+  background: var(--up6-deep-surface);
   color: var(--up6-white);
   border: 2px solid var(--up6-deep);
   border-radius: 0.375rem;
@@ -3566,7 +3571,7 @@ html.up6-dark .contact-form-wrap .wpcf7-form textarea {
 /* ── 4. Article card body: tighter padding on single-column ── */
 @media (max-width: 540px) {
   .card-body { padding: 1rem; }
-  .article-card h3 { font-size: 0.925rem; }
+  .article-card h3 { font-size: 1.0625rem; }   /* 17px — single column has room; was 14.8px */
 }
 
 /* ── 5. Entry byline: compact on mobile ── */

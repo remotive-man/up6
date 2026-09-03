@@ -555,7 +555,7 @@ function up6_render_options_page() {
                                 <input type="checkbox" name="up6_webmcp_enabled" value="1" <?php checked( up6_opt( 'up6_webmcp_enabled' ), 1 ); ?> />
                                 <?php esc_html_e( 'Expose WebMCP tools to in-browser AI agents', 'up6' ); ?>
                             </label>
-                            <p class="up6-field-hint"><?php esc_html_e( 'Registers read-only tools (search, get article, list latest, list categories) that browser-integrated AI agents can call directly instead of scraping the page. No tool can vote, comment, or publish. Requires HTTPS. Browser support is currently Chrome/Edge Origin Trial, Brave Leo, and ChatGPT Desktop — on other browsers this setting has no effect.', 'up6' ); ?></p>
+                            <p class="up6-field-hint"><?php esc_html_e( 'Registers read-only tools (search, get article, list latest, list categories) that browser-integrated AI agents can call directly instead of scraping the page. No tool can vote, comment, or publish. Requires HTTPS. Chrome and Edge are enabled through an origin-trial token that expires on 17 November 2026 (renew at developer.chrome.com/origintrials); Brave Leo and ChatGPT Desktop need no token. Other browsers ignore this setting.', 'up6' ); ?></p>
                         </div>
                     </div>
 
