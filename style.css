@@ -1,11 +1,11 @@
 /*
 Theme Name: UP6
 Theme URI: https://up6.org
-Description: A child theme of Twenty Twenty-Five for UP6 — a Malaysian editorial news portal. Deep Blue #1B3C53, Accent Red #C0392B, Beige #C4B5A5. Three-row sticky header, full-bleed hero card, red-dot section labels, shadow-only article cards, Featured sidebar panel, centred footer. No plugins required.
+Description: A child theme of Twenty Twenty-Five for UP6 — a Malaysian editorial news portal. Deep Blue #1B3C53, Accent Red #C0392B, Beige #C4B5A5. Three-row sticky header, full-bleed hero card, red-dot section labels, rounded editorial article cards, Featured sidebar panel, centred footer. No plugins required.
 Author: UP6
 Author URI: https://up6.org
 Template: twentytwentyfive
-Version: 2.8.24
+Version: 2.9.0
 Requires at least: 6.4
 Requires PHP: 8.2
 License: GNU General Public License v2 or later
@@ -4159,5 +4159,227 @@ html.up6-dark .meaning-suara-close    { color: #c8dae6; border-top-color: rgba(2
   .festive-icon {
     animation: none !important;
     transform: none !important;
+  }
+}
+
+/* =============================================================
+   2.9.0 — EDITORIAL REFINEMENT
+   Listing screens only. Preserve template markup, grid breakpoints,
+   content queries, existing brand tokens and single-article layout.
+   ============================================================= */
+@media screen {
+  body:is(.home,.blog,.archive,.search) {
+    --up6-editorial-radius: 1rem;
+    --up6-editorial-thumb-radius: .75rem;
+    --up6-editorial-muted: #52616a;
+    --up6-editorial-rule: var(--up6-red-dk);
+  }
+
+  html.up6-dark body:is(.home,.blog,.archive,.search) {
+    --up6-editorial-muted: #a9bfce;
+    --up6-editorial-rule: var(--up6-red-lt);
+  }
+
+  /* Retain the full-width, sticky two-tier masthead and real menu. */
+  body:is(.home,.blog,.archive,.search) .header-brand-row {
+    box-shadow: inset 0 -1px 0 var(--up6-gold);
+  }
+
+  /* Mission strip: preserve both panels, text and existing chevron. */
+  body:is(.home,.blog) .up6-homepage-intro {
+    border-radius: var(--up6-editorial-radius);
+  }
+  body:is(.home,.blog) .up6-homepage-heading {
+    border-radius: var(--up6-editorial-radius) 0 0 var(--up6-editorial-radius);
+  }
+  body:is(.home,.blog) .up6-homepage-desc {
+    border-radius: 0 var(--up6-editorial-radius) var(--up6-editorial-radius) 0;
+  }
+  @media (max-width: 640px) {
+    body:is(.home,.blog) .up6-homepage-heading {
+      border-radius: var(--up6-editorial-radius) var(--up6-editorial-radius) 0 0;
+    }
+    body:is(.home,.blog) .up6-homepage-desc {
+      border-radius: 0 0 var(--up6-editorial-radius) var(--up6-editorial-radius);
+    }
+  }
+
+  /* Keep overlay hero, LCP image, sticky-post selection and sizing. */
+  body:is(.home,.blog) :is(.hero-card,.hero-empty-state) {
+    border-radius: var(--up6-editorial-radius);
+  }
+  body:is(.home,.blog) .hero-card:hover {
+    box-shadow: 0 4px 14px var(--up6-shadow2);
+  }
+  body:is(.home,.blog) .hero-meta {
+    color: #fff;
+  }
+  body:is(.home,.blog) .hero-meta::before {
+    content: '';
+    display: block;
+    flex: 0 0 1.25rem;
+    height: 2px;
+    background: var(--up6-gold);
+    margin-inline-end: .3rem;
+  }
+
+  /* Editorial section heading and rule; preserve category dots,
+     view-all links, headings and original gold ornaments. */
+  body:is(.home,.blog) :is(.category-section,.section-recent) > .section-header {
+    gap: .75rem;
+  }
+  body:is(.home,.blog) :is(.category-section,.section-recent) > .section-header::after {
+    content: '';
+    order: 1;
+    flex: 1 1 1.5rem;
+    min-width: 0;
+    height: 2px;
+    background: var(--up6-editorial-rule);
+    border-radius: 2px;
+  }
+  body:is(.home,.blog) .section-header > .view-all {
+    order: 2;
+    font-size: .75rem;
+    letter-spacing: .035em;
+  }
+  body:is(.home,.blog,.archive,.search) .section-header h2 {
+    font-family: var(--up6-serif);
+    font-weight: 700;
+    font-size: clamp(1.0625rem, 1.55vw, 1.25rem);
+    line-height: 1.25;
+    letter-spacing: .01em;
+  }
+
+  /* Shared listing cards: inset rounded photos and quieter surfaces.
+     Preserve all excerpts, categories, bylines and existing grids. */
+  body:is(.home,.blog,.archive,.search) .article-card {
+    min-width: 0;
+    border-radius: var(--up6-editorial-radius);
+    box-shadow: 0 2px 7px var(--up6-shadow);
+  }
+  body:is(.home,.blog,.archive,.search) .article-card:hover {
+    box-shadow: 0 3px 12px var(--up6-shadow2);
+  }
+  body:is(.home,.blog,.archive,.search) .article-card .card-thumb {
+    margin: .3rem .3rem 0;
+    border-radius: var(--up6-editorial-thumb-radius);
+  }
+  body:is(.home,.blog,.archive,.search) .article-card .card-body {
+    padding: .875rem .875rem 1rem;
+    min-width: 0;
+  }
+  body:is(.home,.blog,.archive,.search) .article-card h3 {
+    font-family: var(--up6-serif);
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+  body:is(.home,.blog,.archive,.search) .article-card .card-excerpt {
+    line-height: 1.55;
+    color: var(--up6-editorial-muted);
+  }
+  body:is(.home,.blog,.archive,.search) .article-card .card-kicker-date {
+    color: var(--up6-editorial-muted);
+    white-space: normal;
+  }
+  body:is(.home,.blog) .recent-item {
+    border-radius: var(--up6-editorial-thumb-radius);
+  }
+  body:is(.home,.blog) .recent-title {
+    font-family: var(--up6-serif);
+    line-height: 1.4;
+  }
+
+  /* Style the real sidebar panels, without changing their queries,
+     counts, thumbnails, rankings, or relative order. */
+  body:is(.home,.blog,.archive,.search) .widget-area :is(.featured-panel,.most-viewed-panel,.sidebar-categories-panel) {
+    border-radius: var(--up6-editorial-radius);
+    box-shadow: 0 2px 7px var(--up6-shadow);
+  }
+  body:is(.home,.blog,.archive,.search) .widget-area .featured-panel-header {
+    padding: .75rem 1rem;
+    background: var(--up6-red-dk);
+    border: 0;
+    border-radius: var(--up6-editorial-radius) var(--up6-editorial-radius) 0 0;
+  }
+  body:is(.home,.blog,.archive,.search) .widget-area .featured-panel-bar {
+    display: none;
+  }
+  body:is(.home,.blog,.archive,.search) .widget-area :is(.most-viewed-panel,.sidebar-categories-panel) {
+    padding: 0;
+    margin-top: 0;
+  }
+  body:is(.home,.blog,.archive,.search) .widget-area :is(.most-viewed-panel,.sidebar-categories-panel) > .widget-title {
+    margin: 0;
+    padding: .75rem 1rem;
+    background: var(--up6-deep-surface);
+    border: 0;
+    border-radius: var(--up6-editorial-radius) var(--up6-editorial-radius) 0 0;
+  }
+  body:is(.home,.blog,.archive,.search) .widget-area :is(.most-viewed-panel,.sidebar-categories-panel) > .widget-title::before {
+    display: none;
+  }
+  body:is(.home,.blog,.archive,.search) .widget-area :is(.featured-panel-header h3,.most-viewed-panel > .widget-title,.sidebar-categories-panel > .widget-title) {
+    color: #fff;
+    font-family: var(--up6-serif);
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: .015em;
+    line-height: 1.3;
+  }
+  body:is(.home,.blog,.archive,.search) .widget-area :is(.most-viewed-list,.sidebar-categories-list) {
+    padding: .2rem 1rem .35rem;
+  }
+  body:is(.home,.blog,.archive,.search) .widget-area .featured-panel-item {
+    padding-inline: 1rem;
+  }
+  body:is(.home,.blog,.archive,.search) .widget-area :is(.featured-panel-title,.most-viewed-title) {
+    font-family: var(--up6-serif);
+    font-weight: 700;
+    font-size: .9375rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  body:is(.home,.blog,.archive,.search) .widget-area :is(.featured-panel-thumb,.most-viewed-thumb) {
+    border-radius: .5rem;
+  }
+  body:is(.home,.blog,.archive,.search) .widget-area .most-viewed-rank {
+    font-family: var(--up6-serif);
+    font-weight: 700;
+    font-size: 1.25rem;
+    font-variant-numeric: tabular-nums;
+  }
+  body:is(.home,.blog,.archive,.search) .widget-area :is(.featured-panel-date,.most-viewed-date,.most-viewed-views,.sidebar-cat-count) {
+    color: var(--up6-editorial-muted);
+  }
+  body:is(.home,.blog,.archive,.search) .widget-area .most-viewed-meta {
+    flex-wrap: wrap;
+  }
+  body:is(.home,.blog,.archive,.search) .widget-area .sidebar-cat-name {
+    overflow-wrap: anywhere;
+  }
+
+  /* Clear focus indicators without changing navigation behavior. */
+  body:is(.home,.blog,.archive,.search) :is(.hero-card,.article-card h3 a,.view-all,.widget-area a):focus-visible {
+    outline: 2px solid var(--up6-editorial-rule);
+    outline-offset: 2px;
+    border-radius: .2rem;
+  }
+  body:is(.home,.blog) .hero-card:focus-visible {
+    border-radius: var(--up6-editorial-radius);
+  }
+
+  /* Retain original responsive grid and sidebar collapse. */
+  @media (max-width: 540px) {
+    body:is(.home,.blog) :is(.category-section,.section-recent) > .section-header {
+      gap: .5rem;
+    }
+    body:is(.home,.blog) :is(.category-section,.section-recent) > .section-header::after {
+      flex-basis: .75rem;
+    }
+    body:is(.home,.blog,.archive,.search) .article-card .card-body {
+      padding: .875rem 1rem 1rem;
+    }
   }
 }
