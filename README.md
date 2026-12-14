@@ -1,6 +1,6 @@
 # UP6 — WordPress Child Theme
 
-**Version:** 2.8.24 · **Parent theme:** Twenty Twenty-Five · **Requires WP:** 6.4+ · **Requires PHP:** 8.2+ · **License:** GPLv2+
+**Version:** 2.9.0 · **Parent theme:** Twenty Twenty-Five · **Requires WP:** 6.4+ · **Requires PHP:** 8.2+ · **License:** GPLv2+
 
 A zero-plugin editorial news child theme for the UP6 Malaysian news portal. Built on Twenty Twenty-Five with a deep blue / accent red / beige / gold design system representing the Jalur Gemilang, full Bahasa Melayu translation (606 strings), and a self-contained suite of editorial, SEO, and content-management features.
 
@@ -71,6 +71,8 @@ wp option update WPLANG ms_MY
 ---
 
 ## Design System
+
+**2.9.0 editorial refinement:** News listings retain the same templates, category grids, hero, mission strip and sidebar. Rounded 16px surfaces, inset 12px image corners, Source Serif 4 headlines, quieter shadows, red editorial rules, a fine gold masthead accent and coloured sidebar headings refine the existing visual hierarchy. These screen-only rules are scoped to home, blog, archives and search; single articles and print retain their existing styling.
 
 ### Colour Tokens
 

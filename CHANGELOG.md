@@ -4,6 +4,25 @@ All notable changes to UP6 are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 Versions: Major (breaking/structural), Minor (new features), Patch (fixes/translations).
 
+## [2.9.0] — 2026-12-15
+
+### Changed — backwards-compatible editorial refinement
+
+- Preserve homepage structure, 1200px maximum width, desktop/sidebar breakpoints, original navigation, editorial mission, full-image hero, all category grids and existing sidebar modules.
+- Refine listing cards with 16px outer corners, inset rounded 16:9 thumbnails, restrained shadows, serif headlines and improved metadata contrast.
+- Refine the existing two-panel mission strip and overlay hero; add a subtle gold masthead accent and gold hero date marker.
+- Add red editorial section rules while retaining the original category dots, view-all links and gold ornamental dividers.
+- Give Pilihan Editor a deep red header and Paling Dibaca / Paling Aktif navy headers; preserve their content, counts and rankings.
+- Maintain responsive stacking, existing dark-mode surfaces, keyboard focus indicators, print and single-article presentation.
+- Update both normal and minified stylesheets; no PHP, JavaScript, database, plugin, taxonomy, URL or query changes.
+
+### Validation
+
+- Source/minified refinement parity and structural CSS check.
+- Full staging QA still required: desktop, tablet, mobile, dark mode, keyboard focus, long headlines and image-less posts.
+
+---
+
 ## [2.8.24] — 2026-09-03
 
 ### Fixed — dark mode: navy surfaces turned light blue
